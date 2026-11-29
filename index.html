@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CSSD Test Digitalizer — Đọc Tổ Hợp Bowie-Dick & Type 5</title>
+  <title>CSSD Test Digitalizer — Đọc Tổ Hợp Bowie-Dick, Vỏ Gói & Type 5</title>
   <link rel="shortcut icon" href="#">
 
   <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- PDF & QR Libraries -->
+  <!-- PDF, QR & OCR Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
@@ -46,9 +47,9 @@
         <div>
           <h1 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
             CSSD Test Digitalizer
-            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">COMBO 1-SHOT</span>
+            <span class="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">COMBO 3-IN-1 + OCR</span>
           </h1>
-          <p class="text-[11px] text-slate-400">Đọc đồng thời Bowie-Dick (Type 2) + Chỉ thị Type 5 trên 1 ảnh tổ hợp</p>
+          <p class="text-[11px] text-slate-400">Quét Bowie-Dick + Chấm chỉ thị ngoài + Type 5 & Tự đọc LOT/EXP</p>
         </div>
       </div>
 
@@ -83,15 +84,15 @@
           <div id="upload-placeholder" class="text-center p-4">
             <i data-lucide="image-plus" class="w-8 h-8 mx-auto mb-2 text-slate-600"></i>
             <p class="text-xs font-medium text-slate-300">Chụp / Tải ảnh tổ hợp dọc (3:4)</p>
-            <p class="text-[10px] text-slate-500 mt-1">Bowie-Dick (trên-trái) • Type 5 (dưới-giữa) • Giấy in (phải)</p>
+            <p class="text-[10px] text-slate-500 mt-1">Bowie-Dick (trên-trái) • Vỏ gói (dưới-trái) • Type 5 (giữa)</p>
           </div>
           <img id="bd-img-preview" class="hidden absolute inset-0 w-full h-full object-contain bg-black/50" alt="Combo Test Preview">
 
-          <!-- Lớp phủ 2 vùng quét quang học (khớp tọa độ bố cục thực tế) -->
+          <!-- Lớp phủ 3 vùng quét quang học + vùng OCR -->
           <div id="combo-reticles" class="hidden absolute inset-0 pointer-events-none">
-            <!-- Vùng 1: Bowie-Dick (Top-Left: x 8%-64%, y 18%-53%) -->
+            <!-- Vùng 1: Bowie-Dick (x 8%-64%, y 18%-53%) -->
             <div class="absolute left-[8%] top-[18%] w-[56%] h-[35%] border-2 border-teal-400/90 rounded-lg bg-teal-500/5">
-              <span class="absolute -top-4 left-0 text-[9px] font-bold bg-teal-600 text-white px-1.5 py-0.5 rounded">1. BOWIE-DICK (5 ĐIỂM)</span>
+              <span class="absolute -top-4 left-0 text-[9px] font-bold bg-teal-600 text-white px-1.5 py-0.5 rounded">1. BOWIE-DICK</span>
               <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 border-2 border-teal-300 rounded-full"></div>
               <div class="absolute top-[22%] left-[22%] -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 border border-amber-300 rounded-full"></div>
               <div class="absolute top-[22%] left-[78%] -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 border border-amber-300 rounded-full"></div>
@@ -99,38 +100,64 @@
               <div class="absolute top-[78%] left-[78%] -translate-x-1/2 -translate-y-1/2 w-2.5 h-2.5 border border-amber-300 rounded-full"></div>
             </div>
 
-            <!-- Vùng 2: Type 5 (Bottom-Middle: x 34%-60%, y 64%-73%) -->
+            <!-- Vùng 2: Vỏ gói 3M (x 5%-29%, y 60%-87%) gồm Chấm đen góc phải + OCR LOT/EXP -->
+            <div class="absolute left-[5%] top-[60%] w-[24%] h-[27%] border-2 border-sky-400/90 rounded-lg bg-sky-500/5">
+              <span class="absolute -top-4 left-0 text-[9px] font-bold bg-sky-600 text-white px-1.5 py-0.5 rounded whitespace-nowrap">2. VỎ GÓI</span>
+              <!-- Vòng ngắm chấm đen góc trên phải vỏ gói -->
+              <div class="absolute right-[10%] top-[6%] w-[28%] aspect-square border-2 border-sky-300 rounded-full shadow-[0_0_6px_#38bdf8]"></div>
+              <!-- Khung OCR LOT & EXP -->
+              <div class="absolute left-[4%] bottom-[16%] w-[70%] h-[26%] border border-dashed border-sky-300/90 rounded"></div>
+            </div>
+
+            <!-- Vùng 3: Type 5 (x 34%-60%, y 64%-73%) -->
             <div class="absolute left-[34%] top-[64%] w-[26%] h-[9%] border-2 border-amber-400/90 rounded flex bg-amber-500/5">
-              <span class="absolute -top-4 left-0 text-[9px] font-bold bg-amber-600 text-white px-1.5 py-0.5 rounded whitespace-nowrap">2. TYPE 5</span>
+              <span class="absolute -top-4 left-0 text-[9px] font-bold bg-amber-600 text-white px-1.5 py-0.5 rounded whitespace-nowrap">3. TYPE 5</span>
               <div class="w-1/2 h-full border-r border-dashed border-white/80"></div>
               <div class="w-1/2 h-full"></div>
             </div>
           </div>
         </div>
 
-        <!-- Bảng kết quả phân tích kép (Bowie-Dick + Type 5) -->
+        <!-- Bảng kết quả phân tích 3 lớp + OCR -->
         <div id="vision-report" class="hidden bg-slate-900/90 border border-slate-700 rounded-xl p-3.5 text-xs space-y-2.5">
-          <!-- Dòng 1: Bowie-Dick -->
+          <!-- 1. Bowie-Dick -->
           <div class="flex justify-between items-center pb-2 border-b border-slate-800">
             <div>
-              <span class="text-slate-300 font-bold block">1. Bowie-Dick (Type 2)</span>
+              <span class="text-slate-300 font-bold block">1. Tờ Bowie-Dick (Type 2)</span>
               <span id="v-bd-detail" class="text-[10px] text-slate-400 font-mono">Đồng đều: --% | ΔL: --</span>
             </div>
             <span id="v-bd-badge" class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 text-slate-300">--</span>
           </div>
 
-          <!-- Dòng 2: Type 5 -->
+          <!-- 2. Chấm đen chỉ thị ngoài vỏ gói -->
           <div class="flex justify-between items-center pb-2 border-b border-slate-800">
             <div>
-              <span class="text-slate-300 font-bold block">2. Chỉ thị Type 5 (Vạch mực)</span>
+              <span class="text-slate-300 font-bold block">2. Chấm đen ngoài vỏ gói</span>
+              <span id="v-dot-detail" class="text-[10px] text-slate-400 font-mono">Độ tối: -- | Đồng nhất: --%</span>
+            </div>
+            <span id="v-dot-badge" class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 text-slate-300">--</span>
+          </div>
+
+          <!-- 3. Type 5 -->
+          <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+            <div>
+              <span class="text-slate-300 font-bold block">3. Chỉ thị Type 5 (Vạch mực)</span>
               <span id="v-t5-detail" class="text-[10px] text-slate-400 font-mono">Mực vùng ACCEPT: --%</span>
             </div>
             <span id="v-t5-badge" class="px-2 py-0.5 rounded font-bold text-[11px] bg-slate-800 text-slate-300">--</span>
           </div>
 
+          <!-- 4. Trạng thái OCR LOT & EXP -->
+          <div class="flex justify-between items-center pb-2 border-b border-slate-800">
+            <span class="text-slate-400 text-[11px] flex items-center gap-1.5">
+              <i data-lucide="text-search" class="w-3.5 h-3.5 text-sky-400"></i> OCR Vỏ gói (LOT / EXP):
+            </span>
+            <span id="ocr-status" class="text-[10px] font-mono text-sky-400">Chờ ảnh...</span>
+          </div>
+
           <!-- Kết luận tổng -->
           <div id="vision-verdict" class="text-[11px] font-semibold text-emerald-400">
-            ✓ Cả 2 chỉ thị đều đạt tiêu chuẩn.
+            ✓ Cả 3 chỉ thị đều đạt tiêu chuẩn.
           </div>
         </div>
 
@@ -148,9 +175,14 @@
 
       <!-- 2. THÔNG TIN HỒ SƠ -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 space-y-4">
-        <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
-          <i data-lucide="clipboard-list" class="w-4 h-4"></i> 2. Thông Tin Hồ Sơ
-        </h2>
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i> 2. Thông Tin Hồ Sơ
+          </h2>
+          <span id="exp-warning" class="hidden text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full animate-pulse">
+            ⚠ GÓI TEST HẾT HẠN!
+          </span>
+        </div>
 
         <div class="grid grid-cols-2 gap-3 text-xs">
           <div>
@@ -179,21 +211,30 @@
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Số Lô Bowie-Dick (LOT)</label>
-            <input type="text" id="bd-lot" placeholder="VD: 202803CV" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-teal-500 font-mono uppercase">
+            <input type="text" id="bd-lot" placeholder="VD: 202803CV" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sky-300 outline-none focus:border-teal-500 font-mono font-bold uppercase">
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Hạn Dùng Test (EXP)</label>
-            <input type="date" id="bd-exp" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-teal-500" style="color-scheme: dark;">
+            <input type="date" id="bd-exp" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-sky-300 outline-none focus:border-teal-500 font-bold" style="color-scheme: dark;">
           </div>
+
+          <!-- 3 kết quả chi tiết -->
           <div>
-            <label class="block text-slate-400 mb-1">Kết quả Bowie-Dick (Type 2)</label>
+            <label class="block text-slate-400 mb-1">Tờ Bowie-Dick (Type 2)</label>
             <select id="bd-kq-t2" onchange="syncForm()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-emerald-400 font-bold outline-none focus:border-teal-500">
               <option value="ĐẠT (PASS)">✓ ĐẠT (PASS)</option>
               <option value="KHÔNG ĐẠT (FAIL)">✕ KHÔNG ĐẠT (FAIL)</option>
             </select>
           </div>
           <div>
-            <label class="block text-slate-400 mb-1">Kết quả Chỉ thị Type 5</label>
+            <label class="block text-slate-400 mb-1">Chấm ngoài vỏ gói</label>
+            <select id="bd-kq-dot" onchange="syncForm()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-emerald-400 font-bold outline-none focus:border-teal-500">
+              <option value="ĐẠT (Đen đồng nhất)">✓ ĐẠT (Đen đồng nhất)</option>
+              <option value="KHÔNG ĐẠT (Chưa đen đều)">✕ KHÔNG ĐẠT</option>
+            </select>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-slate-400 mb-1">Chỉ thị tích hợp (Type 5)</label>
             <select id="bd-kq-t5" onchange="syncForm()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-emerald-400 font-bold outline-none focus:border-teal-500">
               <option value="ĐẠT (ACCEPT)">✓ ĐẠT (ACCEPT)</option>
               <option value="KHÔNG ĐẠT (REJECT)">✕ KHÔNG ĐẠT (REJECT)</option>
@@ -279,7 +320,7 @@
           <!-- Tiêu Đề Chính -->
           <div class="text-center mb-5">
             <h1 class="font-extrabold text-lg uppercase tracking-wide text-slate-900">PHIẾU KIỂM TRA CHẤT LƯỢNG LÒ TIỆT KHUẨN HƠI NƯỚC</h1>
-            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">(BOWIE-DICK TYPE 2 & CHEMICAL INTEGRATOR TYPE 5 REPORT)</p>
+            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">(BOWIE-DICK TYPE 2, EXTERNAL INDICATOR & TYPE 5 REPORT)</p>
           </div>
 
           <!-- Bảng Thông Số -->
@@ -297,15 +338,15 @@
               <td class="border border-slate-300 p-2 font-mono text-[11px]" id="pr-lot-exp">---</td>
             </tr>
             <tr class="bg-slate-100 font-bold text-slate-700">
-              <td class="border border-slate-300 p-2">Chỉ thị Bowie-Dick (Type 2)</td>
-              <td class="border border-slate-300 p-2">Chỉ thị tích hợp (Type 5)</td>
-              <td class="border border-slate-300 p-2">Chương trình</td>
+              <td class="border border-slate-300 p-2">Tờ Bowie-Dick (Type 2)</td>
+              <td class="border border-slate-300 p-2">Chấm ngoài vỏ gói</td>
+              <td class="border border-slate-300 p-2">Chỉ thị Type 5</td>
               <td class="border border-slate-300 p-2">Kết luận chung</td>
             </tr>
             <tr>
               <td class="border border-slate-300 p-2 font-bold text-emerald-700" id="pr-kq-t2">✓ ĐẠT (PASS)</td>
+              <td class="border border-slate-300 p-2 font-bold text-emerald-700" id="pr-kq-dot">✓ ĐẠT</td>
               <td class="border border-slate-300 p-2 font-bold text-emerald-700" id="pr-kq-t5">✓ ĐẠT (ACCEPT)</td>
-              <td class="border border-slate-300 p-2 text-[11px]">5: Bowie-Dick 134°C</td>
               <td class="border border-slate-300 p-2">
                 <span id="pr-kq-badge" class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-2.5 py-0.5 rounded text-[11px]">✓ ĐẠT (PASS)</span>
               </td>
@@ -372,11 +413,12 @@
         <div class="absolute left-[8%] top-[18%] w-[56%] h-[35%] border-2 border-dashed border-teal-400 rounded-lg">
           <span class="bg-teal-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">1. BOWIE-DICK</span>
         </div>
-        <div class="absolute left-[6%] top-[60%] w-[24%] h-[25%] border border-dashed border-slate-400/70 rounded-lg">
-          <span class="bg-slate-700 text-white text-[8px] px-1 rounded">Vỏ gói</span>
+        <div class="absolute left-[5%] top-[60%] w-[24%] h-[27%] border-2 border-dashed border-sky-400 rounded-lg">
+          <span class="bg-sky-600 text-white text-[8px] font-bold px-1 rounded">2. VỎ GÓI</span>
+          <div class="absolute right-[10%] top-[6%] w-[28%] aspect-square border border-sky-300 rounded-full"></div>
         </div>
         <div class="absolute left-[34%] top-[64%] w-[26%] h-[9%] border-2 border-dashed border-amber-400 rounded flex">
-          <span class="absolute -top-4 left-0 bg-amber-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">2. TYPE 5</span>
+          <span class="absolute -top-4 left-0 bg-amber-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">3. TYPE 5</span>
           <div class="w-1/2 h-full border-r border-white/80"></div>
         </div>
         <div class="absolute left-[68%] top-[20%] w-[26%] h-[65%] border border-dashed border-slate-400/70 rounded-lg">
@@ -385,11 +427,13 @@
       </div>
     </div>
     <button onclick="capturePhoto()" class="w-full max-w-md py-3.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2">
-      <i data-lucide="aperture" class="w-5 h-5"></i> CHỤP & ĐỌC CẢ 2 TEST NGAY
+      <i data-lucide="aperture" class="w-5 h-5"></i> CHỤP & ĐỌC TỔ HỢP NGAY
     </button>
   </div>
 
+  <!-- Canvas ẩn xử lý quang học & OCR -->
   <canvas id="vision-canvas" class="hidden"></canvas>
+  <canvas id="ocr-canvas" class="hidden"></canvas>
 
   <script>
     lucide.createIcons();
@@ -444,7 +488,7 @@
     }
 
     // ==========================================
-    // 2. PHÂN TÍCH ĐỒNG THỜI BOWIE-DICK + TYPE 5
+    // 2. PHÂN TÍCH 3 CHỈ THỊ + OCR LOT/EXP
     // ==========================================
     function analyzeComboImage(dataUrl) {
       const imgPreview = document.getElementById('bd-img-preview');
@@ -462,16 +506,16 @@
       img.onload = () => {
         const canvas = document.getElementById('vision-canvas');
         const ctx = canvas.getContext('2d');
-        const w = 600;
+        const w = 800;
         const h = Math.round((img.height / img.width) * w);
         canvas.width = w;
         canvas.height = h;
         ctx.drawImage(img, 0, 0, w, h);
 
-        // --- A. PHÂN TÍCH VÙNG 1: BOWIE-DICK (x: 8%-64%, y: 18%-53%) ---
+        // --- A. VÙNG 1: TỜ BOWIE-DICK (x: 8%-64%, y: 18%-53%) ---
         const bdX = w * 0.08, bdY = h * 0.18, bdW = w * 0.56, bdH = h * 0.35;
-        const getLum = (cx, cy) => {
-          const data = ctx.getImageData(Math.max(0, cx - 8), Math.max(0, cy - 8), 16, 16).data;
+        const getLum = (cx, cy, r = 10) => {
+          const data = ctx.getImageData(Math.max(0, cx - r), Math.max(0, cy - r), r * 2, r * 2).data;
           let sum = 0, count = 0;
           for (let i = 0; i < data.length; i += 4) {
             sum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
@@ -491,72 +535,153 @@
         const uniformity = Math.max(0, Math.min(100, 100 - (deltaL / 255) * 100 * 2.5));
         const bdPass = (deltaL <= 28 && uniformity >= 72);
 
-        // --- B. PHÂN TÍCH VÙNG 2: TYPE 5 (x: 34%-60%, y: 64%-73%) ---
-        // Quét dải giữa que Type 5 (nửa phải là vùng ACCEPT)
+        // --- B. VÙNG 2: CHẤM ĐEN CHỈ THỊ NGOÀI (Góc trên-phải vỏ gói 3M) ---
+        // Tọa độ tâm chấm đen: ~ x = 23%, y = 64.5% của toàn ảnh
+        const dotCx = Math.round(w * 0.23);
+        const dotCy = Math.round(h * 0.645);
+        const dotR = Math.max(10, Math.round(w * 0.02));
+        const dotData = ctx.getImageData(dotCx - dotR, dotCy - dotR, dotR * 2, dotR * 2).data;
+
+        let dotLums = [];
+        for (let i = 0; i < dotData.length; i += 4) {
+          dotLums.push(0.2126 * dotData[i] + 0.7152 * dotData[i + 1] + 0.0722 * dotData[i + 2]);
+        }
+        const dotMean = dotLums.reduce((a, b) => a + b, 0) / dotLums.length;
+        const dotVar = dotLums.reduce((a, b) => a + Math.pow(b - dotMean, 2), 0) / dotLums.length;
+        const dotStd = Math.sqrt(dotVar);
+        const dotUniformity = Math.max(0, Math.min(100, 100 - (dotStd / 80) * 100));
+        // Đạt khi đủ đen (mean < 85) và đồng nhất (std < 26)
+        const dotPass = (dotMean < 85 && dotStd < 26);
+
+        // --- C. VÙNG 3: QUE TYPE 5 (x: 34%-60%, y: 64%-73%) ---
         const t5AcceptX = Math.round(w * 0.47);
         const t5AcceptW = Math.round(w * 0.12);
         const t5BandY = Math.round(h * 0.67);
-        const t5BandH = Math.max(8, Math.round(h * 0.03));
+        const t5BandH = Math.max(10, Math.round(h * 0.03));
 
         const t5Data = ctx.getImageData(t5AcceptX, t5BandY, t5AcceptW, t5BandH).data;
         let darkPixels = 0, totalPixels = 0;
         for (let i = 0; i < t5Data.length; i += 4) {
           const lum = 0.2126 * t5Data[i] + 0.7152 * t5Data[i + 1] + 0.0722 * t5Data[i + 2];
-          // Vạch mực đen có độ sáng thấp (< 90)
           if (lum < 90) darkPixels++;
           totalPixels++;
         }
         const acceptDarkPct = (darkPixels / totalPixels) * 100;
         const t5Pass = (acceptDarkPct >= 15);
 
-        // --- C. HIỂN THỊ BÁO CÁO KÉP ---
+        // --- D. HIỂN THỊ BÁO CÁO 3 LỚP ---
         document.getElementById('vision-report').classList.remove('hidden');
 
-        // Bowie-Dick UI
+        // 1. Bowie-Dick
         document.getElementById('v-bd-detail').innerText = `Đồng đều: ${uniformity.toFixed(1)}% | ΔL: ${deltaL.toFixed(1)}`;
-        const bdBadge = document.getElementById('v-bd-badge');
-        bdBadge.innerText = bdPass ? '✓ ĐẠT' : '✕ LỆCH MÀU';
-        bdBadge.className = bdPass
-          ? 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-          : 'px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        setBadge('v-bd-badge', bdPass, '✓ ĐẠT', '✕ LỆCH MÀU');
         document.getElementById('bd-kq-t2').value = bdPass ? 'ĐẠT (PASS)' : 'KHÔNG ĐẠT (FAIL)';
 
-        // Type 5 UI
+        // 2. Chấm ngoài vỏ gói
+        document.getElementById('v-dot-detail').innerText = `Độ sáng: ${dotMean.toFixed(0)}/255 | Đồng nhất: ${dotUniformity.toFixed(0)}%`;
+        setBadge('v-dot-badge', dotPass, '✓ ĐEN ĐỀU', '✕ CHƯA ĐẠT');
+        document.getElementById('bd-kq-dot').value = dotPass ? 'ĐẠT (Đen đồng nhất)' : 'KHÔNG ĐẠT (Chưa đen đều)';
+
+        // 3. Type 5
         document.getElementById('v-t5-detail').innerText = `Mực tối vùng ACCEPT: ${acceptDarkPct.toFixed(1)}%`;
-        const t5Badge = document.getElementById('v-t5-badge');
-        t5Badge.innerText = t5Pass ? '✓ ACCEPT' : '✕ REJECT';
-        t5Badge.className = t5Pass
-          ? 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-          : 'px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        setBadge('v-t5-badge', t5Pass, '✓ ACCEPT', '✕ REJECT');
         document.getElementById('bd-kq-t5').value = t5Pass ? 'ĐẠT (ACCEPT)' : 'KHÔNG ĐẠT (REJECT)';
 
-        // Tổng hợp
-        const overallPass = bdPass && t5Pass;
+        // Kết luận tổng
+        const failedList = [];
+        if (!bdPass) failedList.push('Bowie-Dick');
+        if (!dotPass) failedList.push('Chấm ngoài vỏ gói');
+        if (!t5Pass) failedList.push('Que Type 5');
+
         const statusEl = document.getElementById('vision-status');
         const verdictEl = document.getElementById('vision-verdict');
 
-        if (overallPass) {
+        if (failedList.length === 0) {
           statusEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold';
-          statusEl.innerText = 'AI: CẢ 2 ĐẠT';
+          statusEl.innerText = 'AI: 3/3 ĐẠT';
           verdictEl.className = 'text-[11px] font-semibold text-emerald-400';
-          verdictEl.innerText = '✓ Bowie-Dick chuyển màu đồng đều & vạch mực Type 5 đã vào vùng ACCEPT.';
+          verdictEl.innerText = '✓ Tờ Bowie-Dick, chấm đen vỏ gói & que Type 5 đều đạt chuẩn.';
           setOverallResult('PASS');
         } else {
           statusEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
           statusEl.innerText = 'AI: CẦN KIỂM TRA';
           verdictEl.className = 'text-[11px] font-semibold text-rose-400';
-          verdictEl.innerText = '⚠ Phát hiện bất thường ở ' + (!bdPass && !t5Pass ? 'cả 2 test' : (!bdPass ? 'Bowie-Dick' : 'que Type 5')) + '. Vui lòng đối chiếu bằng mắt thường.';
+          verdictEl.innerText = `⚠ Bất thường tại: ${failedList.join(', ')}. Vui lòng đối chiếu mắt thường.`;
           setOverallResult('FAIL');
         }
 
-        document.getElementById('pr-vision-badge').innerText = `BD: ${uniformity.toFixed(0)}% | Type 5: ${acceptDarkPct.toFixed(0)}%`;
+        document.getElementById('pr-vision-badge').innerText = `BD:${uniformity.toFixed(0)}% • Dot:${dotUniformity.toFixed(0)}% • T5:${acceptDarkPct.toFixed(0)}%`;
         syncForm();
+
+        // --- E. CHẠY OCR ĐỌC LOT & EXP TRÊN VỎ GÓI ---
+        runLabelOCR(img);
       };
       img.src = dataUrl;
     }
 
+    function setBadge(elId, isPass, passText, failText) {
+      const el = document.getElementById(elId);
+      el.innerText = isPass ? passText : failText;
+      el.className = isPass
+        ? 'px-2 py-0.5 rounded font-bold text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+        : 'px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/30';
+    }
+
+    // OCR vùng LOT & EXP trên vỏ gói 3M (dưới-trái: x 5%-28%, y 73%-84%)
+    async function runLabelOCR(img) {
+      const ocrStatus = document.getElementById('ocr-status');
+      ocrStatus.innerText = 'Đang quét LOT & EXP...';
+      ocrStatus.className = 'text-[10px] font-mono text-amber-400 animate-pulse';
+
+      try {
+        const ocrCanvas = document.getElementById('ocr-canvas');
+        const ctx = ocrCanvas.getContext('2d');
+        const sx = Math.round(img.width * 0.05);
+        const sy = Math.round(img.height * 0.72);
+        const sw = Math.round(img.width * 0.24);
+        const sh = Math.round(img.height * 0.13);
+
+        // Phóng to 2x + chuyển trắng đen tăng tương phản để OCR chính xác
+        ocrCanvas.width = sw * 2;
+        ocrCanvas.height = sh * 2;
+        ctx.filter = 'grayscale(100%) contrast(160%)';
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, ocrCanvas.width, ocrCanvas.height);
+
+        const { data: { text } } = await Tesseract.recognize(ocrCanvas, 'eng');
+        const cleanText = text.toUpperCase().replace(/\s+/g, ' ');
+
+        // Bắt số LOT (VD: LOT 202803CV hoặc L0T 202803CV)
+        const lotMatch = cleanText.match(/(?:LOT|L0T|1OT)\s*[:.]?\s*([A-Z0-9]{5,12})/);
+        // Bắt hạn dùng YYYY-MM-DD (VD: 2028-03-17)
+        const expMatch = cleanText.match(/(20\d{2})[-/.](\d{2})[-/.](\d{2})/);
+
+        let foundParts = [];
+        if (lotMatch && lotMatch[1]) {
+          document.getElementById('bd-lot').value = lotMatch[1];
+          foundParts.push(`LOT:${lotMatch[1]}`);
+        }
+        if (expMatch) {
+          const isoExp = `${expMatch[1]}-${expMatch[2]}-${expMatch[3]}`;
+          document.getElementById('bd-exp').value = isoExp;
+          foundParts.push(`EXP:${isoExp}`);
+        }
+
+        if (foundParts.length > 0) {
+          ocrStatus.innerText = '✓ ' + foundParts.join(' | ');
+          ocrStatus.className = 'text-[10px] font-mono text-emerald-400 font-bold';
+          syncForm();
+        } else {
+          ocrStatus.innerText = 'Chưa đọc rõ — nhập tay';
+          ocrStatus.className = 'text-[10px] font-mono text-slate-400';
+        }
+      } catch (err) {
+        ocrStatus.innerText = 'Lỗi OCR — nhập tay';
+        ocrStatus.className = 'text-[10px] font-mono text-rose-400';
+      }
+    }
+
     // ==========================================
-    // 3. ĐỒNG BỘ FORM & MÃ QR
+    // 3. ĐỒNG BỘ FORM, KIỂM TRA HẠN DÙNG & MÃ QR
     // ==========================================
     function setOverallResult(val) {
       document.getElementById('bd-ketqua').value = val;
@@ -591,21 +716,32 @@
       document.getElementById('pr-me').innerText = document.getElementById('bd-me').value || '---';
 
       const lot = (document.getElementById('bd-lot').value || '---').toUpperCase();
-      const exp = formatDateVN(document.getElementById('bd-exp').value);
+      const expRaw = document.getElementById('bd-exp').value;
+      const exp = formatDateVN(expRaw);
       document.getElementById('pr-lot-exp').innerText = `${lot} / ${exp}`;
+
+      // Cảnh báo nếu gói test đã hết hạn
+      const expWarn = document.getElementById('exp-warning');
+      if (expRaw && new Date(expRaw) < new Date(new Date().toDateString())) {
+        expWarn.classList.remove('hidden');
+      } else {
+        expWarn.classList.add('hidden');
+      }
 
       const ngay = formatDateVN(document.getElementById('bd-ngay').value);
       const gio = document.getElementById('bd-gio').value || '--:--';
       document.getElementById('pr-thoigian').innerText = ngay !== '---' ? `${ngay} • ${gio}` : '---';
 
-      const t2 = document.getElementById('bd-kq-t2').value;
-      const t5 = document.getElementById('bd-kq-t5').value;
-      const prT2 = document.getElementById('pr-kq-t2');
-      const prT5 = document.getElementById('pr-kq-t5');
-      prT2.innerText = t2.includes('KHÔNG') ? '✕ ' + t2 : '✓ ' + t2;
-      prT2.className = t2.includes('KHÔNG') ? 'border border-slate-300 p-2 font-bold text-rose-600' : 'border border-slate-300 p-2 font-bold text-emerald-700';
-      prT5.innerText = t5.includes('KHÔNG') ? '✕ ' + t5 : '✓ ' + t5;
-      prT5.className = t5.includes('KHÔNG') ? 'border border-slate-300 p-2 font-bold text-rose-600' : 'border border-slate-300 p-2 font-bold text-emerald-700';
+      const applyCell = (selectId, cellId) => {
+        const val = document.getElementById(selectId).value;
+        const cell = document.getElementById(cellId);
+        const fail = val.includes('KHÔNG');
+        cell.innerText = (fail ? '✕ ' : '✓ ') + val;
+        cell.className = fail ? 'border border-slate-300 p-2 font-bold text-rose-600 text-[11px]' : 'border border-slate-300 p-2 font-bold text-emerald-700 text-[11px]';
+      };
+      applyCell('bd-kq-t2', 'pr-kq-t2');
+      applyCell('bd-kq-dot', 'pr-kq-dot');
+      applyCell('bd-kq-t5', 'pr-kq-t5');
 
       const now = new Date();
       document.getElementById('pr-ngaylap').innerText =
@@ -617,7 +753,7 @@
     }
 
     function updateQR() {
-      const payload = `COMBO|MAY:${document.getElementById('bd-may').value || '-'}|ME:${document.getElementById('bd-me').value || '-'}|LOT:${document.getElementById('bd-lot').value || '-'}|T2:${document.getElementById('bd-kq-t2').value}|T5:${document.getElementById('bd-kq-t5').value}`;
+      const payload = `COMBO|MAY:${document.getElementById('bd-may').value || '-'}|ME:${document.getElementById('bd-me').value || '-'}|LOT:${document.getElementById('bd-lot').value || '-'}|EXP:${document.getElementById('bd-exp').value || '-'}|KQ:${document.getElementById('bd-ketqua').value}`;
       new QRious({ element: document.getElementById('pr-qr'), value: payload, size: 120, level: 'M' });
     }
 
@@ -693,6 +829,7 @@
       document.getElementById('bd-ten-ktv').value = 'Phạm Thanh Hùng';
       document.getElementById('bd-ten-ql').value = 'ĐD Trưởng KSNK';
       document.getElementById('bd-kq-t2').value = 'ĐẠT (PASS)';
+      document.getElementById('bd-kq-dot').value = 'ĐẠT (Đen đồng nhất)';
       document.getElementById('bd-kq-t5').value = 'ĐẠT (ACCEPT)';
       setOverallResult('PASS');
       syncForm();
@@ -710,7 +847,7 @@
         const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
         pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
         const lot = document.getElementById('bd-lot').value || 'Report';
-        pdf.save(`BowieDick_Type5_${lot}_${new Date().toISOString().slice(0,10)}.pdf`);
+        pdf.save(`BowieDick_Combo_${lot}_${new Date().toISOString().slice(0,10)}.pdf`);
       } finally {
         scaler.style.transform = prevTransform;
       }
