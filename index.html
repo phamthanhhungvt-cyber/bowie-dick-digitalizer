@@ -100,12 +100,12 @@
           <span id="vision-status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700">Chờ ảnh...</span>
         </div>
 
-        <!-- Khung chứa ôm sát kích thước ảnh thật (không còn 2 dải đen thừa) -->
+        <!-- Khung chứa ôm sát kích thước ảnh thật -->
         <div class="w-full min-h-[260px] rounded-xl bg-slate-950/80 border border-slate-700/80 flex items-center justify-center p-2 overflow-hidden">
           <div id="upload-placeholder" class="text-center py-10 px-4">
             <i data-lucide="image-plus" class="w-9 h-9 mx-auto mb-2.5 text-slate-600"></i>
             <p class="text-xs font-medium text-slate-300">Chụp / Tải ảnh tổ hợp (Bowie-Dick + Vỏ gói + Type 5)</p>
-            <p class="text-[10px] text-slate-500 mt-1">Có thể kéo-thả trực tiếp 3 khung ngắm nếu ảnh chụp hơi lệch</p>
+            <p class="text-[10px] text-slate-500 mt-1">Kéo-thả 3 khung ngắm 1 lần, hệ thống sẽ tự nhớ vị trí cho các lần sau</p>
           </div>
 
           <!-- Stage ôm khít 100% ảnh hiển thị -->
@@ -126,15 +126,15 @@
                 <div class="roi-resize bg-teal-400 border-2 border-slate-950" data-resize="bd" title="Kéo để chỉnh kích thước"></div>
               </div>
 
-              <!-- 2. Khung Chấm Đen Vỏ Gói -->
+              <!-- 2. Khung Chấm Đen Vỏ Gói (Nhãn đặt mép dưới để không che chấm đen) -->
               <div id="roi-dot" data-roi="dot" class="roi-box border-[1.5px] border-sky-400 rounded-full bg-sky-400/10 shadow-[0_0_0_1px_rgba(0,0,0,0.4)]">
-                <span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] leading-none font-bold bg-sky-600/95 text-white px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap">2. Chấm</span>
+                <span class="absolute -bottom-4 left-1/2 -translate-x-1/2 text-[9px] leading-none font-bold bg-sky-600/95 text-white px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap">2. Chấm</span>
                 <div class="roi-resize bg-sky-400 border-2 border-slate-950" data-resize="dot" title="Kéo để chỉnh kích thước"></div>
               </div>
 
-              <!-- 3. Khung Que Type 5 (Chia đôi REJECT | ACCEPT) -->
+              <!-- 3. Khung Que Type 5 (Nhãn đặt mép dưới để không che vạch mực) -->
               <div id="roi-t5" data-roi="t5" class="roi-box border-[1.5px] border-amber-400 rounded flex bg-amber-400/5 shadow-[0_0_0_1px_rgba(0,0,0,0.4)]">
-                <span class="absolute -top-4 left-0 text-[9px] leading-none font-bold bg-amber-600/95 text-white px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap">3. Type 5</span>
+                <span class="absolute -bottom-4 left-0 text-[9px] leading-none font-bold bg-amber-600/95 text-white px-1.5 py-0.5 rounded shadow pointer-events-none whitespace-nowrap">3. Type 5</span>
                 <div class="w-1/2 h-full border-r border-dashed border-white pointer-events-none"></div>
                 <div class="w-1/2 h-full pointer-events-none"></div>
                 <div class="roi-resize bg-amber-400 border-2 border-slate-950" data-resize="t5" title="Kéo để chỉnh kích thước"></div>
@@ -147,7 +147,7 @@
         <!-- Thanh công cụ nhanh cho khung ngắm -->
         <div id="roi-toolbar" class="hidden flex flex-wrap items-center justify-between gap-2 text-[11px] bg-slate-900/70 px-3 py-2 rounded-xl border border-slate-700/70">
           <span class="text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="move" class="w-3.5 h-3.5 text-teal-400"></i> Kéo khung hoặc chấm góc để căn khớp
+            <i data-lucide="move" class="w-3.5 h-3.5 text-teal-400"></i> Kéo khung để căn khớp (tự lưu vị trí)
           </span>
           <div class="flex items-center gap-2">
             <button type="button" onclick="toggleReticles()" id="btn-toggle-roi" class="text-slate-300 hover:text-white font-semibold px-2 py-0.5 rounded bg-slate-800 border border-slate-700">Ẩn khung</button>
@@ -443,17 +443,17 @@
     <div class="relative w-full max-w-md aspect-[3/4] bg-black rounded-2xl overflow-hidden border-2 border-teal-500/60 my-2">
       <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
       <div class="absolute inset-0 pointer-events-none">
-        <div class="absolute left-[8%] top-[18%] w-[56%] h-[34%] border-2 border-dashed border-teal-400 rounded-lg">
+        <div class="absolute left-[8%] top-[16%] w-[52%] h-[29%] border-2 border-dashed border-teal-400 rounded-lg">
           <span class="bg-teal-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">1. BOWIE-DICK</span>
         </div>
-        <div class="absolute left-[6%] top-[58%] w-[24%] h-[26%] border border-dashed border-sky-400 rounded-lg">
+        <div class="absolute left-[6%] top-[55%] w-[24%] h-[26%] border border-dashed border-sky-400 rounded-lg">
           <span class="bg-sky-600 text-white text-[8px] font-bold px-1 rounded">2. VỎ GÓI</span>
         </div>
-        <div class="absolute left-[34%] top-[63%] w-[27%] h-[8%] border-2 border-dashed border-amber-400 rounded flex">
-          <span class="absolute -top-4 left-0 bg-amber-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">3. TYPE 5</span>
+        <div class="absolute left-[33%] top-[61%] w-[25%] h-[6%] border-2 border-dashed border-amber-400 rounded flex">
+          <span class="absolute -bottom-4 left-0 bg-amber-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">3. TYPE 5</span>
           <div class="w-1/2 h-full border-r border-white/80"></div>
         </div>
-        <div class="absolute left-[68%] top-[18%] w-[26%] h-[66%] border border-dashed border-slate-400/70 rounded-lg">
+        <div class="absolute left-[68%] top-[16%] w-[26%] h-[66%] border border-dashed border-slate-400/70 rounded-lg">
           <span class="bg-slate-700 text-white text-[8px] px-1 rounded">Giấy in nhiệt</span>
         </div>
       </div>
@@ -475,13 +475,13 @@
     let canvasReady = false;
     const signPads = {};
 
-    // Tọa độ mặc định (%) theo ảnh 4 vùng chuẩn
+    // Tọa độ mặc định đã căn khớp ảnh thực tế + tự nhớ vị trí người dùng chỉnh
     const DEFAULT_ROIS = {
-      bd:  { x: 10, y: 20, w: 52, h: 31 },
-      dot: { x: 20, y: 61, w: 7,  h: 5.5 },
-      t5:  { x: 35, y: 65, w: 25, h: 7 }
+      bd:  { x: 8,  y: 16,   w: 52, h: 29 },
+      dot: { x: 19, y: 56.5, w: 7,  h: 5.5 },
+      t5:  { x: 33, y: 61,   w: 25, h: 5.5 }
     };
-    let rois = JSON.parse(JSON.stringify(DEFAULT_ROIS));
+    let rois = JSON.parse(localStorage.getItem('cssd_custom_rois')) || JSON.parse(JSON.stringify(DEFAULT_ROIS));
 
     // ==========================================
     // 1. RENDER & KÉO-THẢ / CO GIÃN KHUNG NGẮM
@@ -498,6 +498,7 @@
     }
 
     function resetROIs() {
+      localStorage.removeItem('cssd_custom_rois');
       rois = JSON.parse(JSON.stringify(DEFAULT_ROIS));
       applyROIStyles();
       if (canvasReady) evaluateROIs();
@@ -560,6 +561,7 @@
         if (!activeKey) return;
         activeKey = null;
         mode = null;
+        localStorage.setItem('cssd_custom_rois', JSON.stringify(rois));
         if (canvasReady) evaluateROIs();
       };
 
@@ -708,7 +710,6 @@
         dotLums.push(0.2126 * dotData[i] + 0.7152 * dotData[i + 1] + 0.0722 * dotData[i + 2]);
       }
       dotLums.sort((a, b) => a - b);
-      // Bỏ 10% sáng nhất (chống chói đèn) và lấy lõi chính
       const core = dotLums.slice(0, Math.max(5, Math.floor(dotLums.length * 0.85)));
       const dotMean = core.reduce((a, b) => a + b, 0) / core.length;
       const dotVar = core.reduce((a, b) => a + Math.pow(b - dotMean, 2), 0) / core.length;
@@ -787,7 +788,7 @@
         : 'px-2 py-0.5 rounded font-bold text-[11px] bg-rose-500/20 text-rose-300 border border-rose-500/30';
     }
 
-    // OCR tự động dựa theo vị trí khung Chấm đen (phần LOT & EXP luôn nằm ngay bên dưới chấm đen)
+    // OCR tự động dựa theo vị trí khung Chấm đen (phần LOT & EXP nằm ngay bên dưới chấm đen)
     function reRunOCR() { if (loadedImg) runLabelOCR(); }
 
     async function runLabelOCR() {
@@ -801,7 +802,6 @@
         const ocrCanvas = document.getElementById('ocr-canvas');
         const ctx = ocrCanvas.getContext('2d');
 
-        // Tính vùng chứa chữ LOT & EXP ngay bên dưới chấm đen
         const rx = Math.max(0, (dt.x - dt.w * 2.5) / 100);
         const ry = Math.min(0.9, (dt.y + dt.h * 2.2) / 100);
         const rw = Math.min(1 - rx, (dt.w * 3.8) / 100);
