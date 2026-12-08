@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CSSD Test Digitalizer — Hybrid (5s Offline + AI Vision)</title>
+  <title>CSSD Test Digitalizer — Bowie-Dick & Type 5</title>
   <link rel="shortcut icon" href="#">
 
   <!-- Tailwind CSS & Lucide Icons -->
@@ -46,21 +46,15 @@
         <div>
           <h1 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
             CSSD Test Digitalizer
-            <span class="text-[10px] bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-full font-bold">HYBRID PRO</span>
+            <span class="text-[10px] bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-full font-bold">AI + OFFLINE</span>
           </h1>
-          <p class="text-[11px] text-slate-400">Nhập nhanh 5 giây (Offline) + Quét AI Vision 1 chạm</p>
+          <p class="text-[11px] text-slate-400">Số hóa phiếu Bowie-Dick (Type 2) & Chỉ thị tích hợp (Type 5)</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button onclick="openApiModal()" class="p-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-xl text-xs flex items-center gap-1.5 transition" title="Cài đặt Gemini AI Key">
-          <i data-lucide="settings" class="w-4 h-4 text-sky-400"></i>
-          <span class="hidden sm:inline font-semibold">AI Key</span>
-        </button>
-        <button onclick="exportPDF()" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-teal-900/40 transition">
-          <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất PDF A4
-        </button>
-      </div>
+      <button onclick="exportPDF()" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-teal-900/40 transition">
+        <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất PDF A4
+      </button>
     </div>
   </header>
 
@@ -79,7 +73,6 @@
           <span id="ai-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700">Sẵn sàng</span>
         </div>
 
-        <!-- Khung hiển thị ảnh sạch sẽ, không khung đè -->
         <div class="w-full min-h-[220px] rounded-xl bg-slate-950/80 border border-slate-700/80 flex items-center justify-center p-2 overflow-hidden">
           <div id="upload-placeholder" class="text-center py-8 px-4">
             <i data-lucide="image-plus" class="w-9 h-9 mx-auto mb-2 text-slate-600"></i>
@@ -89,7 +82,6 @@
           <img id="bd-img-preview" class="hidden max-h-[380px] max-w-full w-auto h-auto rounded-lg object-contain" alt="Ảnh minh chứng">
         </div>
 
-        <!-- Nút Chụp & Chọn Ảnh -->
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="openCameraModal()" class="py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition">
             <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera
@@ -100,16 +92,14 @@
           </label>
         </div>
 
-        <!-- Nút Quét AI 1 Chạm (Hướng 1) -->
         <button id="btn-ai-scan" onclick="runGeminiVision()" disabled class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition">
           <i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI TỰ ĐỘNG (Đọc 3 Test + LOT/EXP + Giấy In)
         </button>
 
-        <!-- Hộp ghi chú kết quả AI (hiện sau khi quét) -->
         <div id="ai-summary" class="hidden bg-slate-900/90 border border-sky-500/40 rounded-xl p-3 text-[11px] text-sky-200 space-y-1"></div>
       </div>
 
-      <!-- 2. THÔNG TIN HỒ SƠ (TỐI ƯU 5 GIÂY + TỰ NHỚ THÔNG TIN TĨNH) -->
+      <!-- 2. THÔNG TIN HỒ SƠ -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
@@ -164,7 +154,7 @@
             <input type="text" id="bd-khoa" placeholder="Khoa KSNK - CSSD" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-teal-500">
           </div>
 
-          <!-- Đánh giá 3 chỉ thị + Nút 1 chạm Tất cả Đạt -->
+          <!-- Đánh giá 3 chỉ thị -->
           <div class="col-span-2 pt-1 flex items-center justify-between">
             <span class="text-slate-300 font-bold">Đánh giá 3 chỉ thị:</span>
             <button type="button" onclick="quickAllPass()" class="text-[11px] bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-lg font-bold transition">
@@ -174,21 +164,24 @@
 
           <div>
             <label class="block text-slate-400 mb-1">1. Tờ Bowie-Dick</label>
-            <select id="bd-kq-t2" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-emerald-400 font-bold outline-none focus:border-teal-500">
+            <select id="bd-kq-t2" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500">
+              <option value="PENDING">-- Chờ đánh giá --</option>
               <option value="ĐẠT (PASS)">✓ ĐẠT (PASS)</option>
               <option value="KHÔNG ĐẠT (FAIL)">✕ KHÔNG ĐẠT (FAIL)</option>
             </select>
           </div>
           <div>
             <label class="block text-slate-400 mb-1">2. Chấm ngoài vỏ gói</label>
-            <select id="bd-kq-dot" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-emerald-400 font-bold outline-none focus:border-teal-500">
+            <select id="bd-kq-dot" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500">
+              <option value="PENDING">-- Chờ đánh giá --</option>
               <option value="ĐẠT (Đen đồng nhất)">✓ ĐẠT (Đen đều)</option>
               <option value="KHÔNG ĐẠT (Chưa đen đều)">✕ KHÔNG ĐẠT</option>
             </select>
           </div>
           <div class="col-span-2">
             <label class="block text-slate-400 mb-1">3. Chỉ thị tích hợp (Type 5)</label>
-            <select id="bd-kq-t5" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-emerald-400 font-bold outline-none focus:border-teal-500">
+            <select id="bd-kq-t5" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500">
+              <option value="PENDING">-- Chờ đánh giá --</option>
               <option value="ĐẠT (ACCEPT)">✓ ĐẠT (ACCEPT)</option>
               <option value="KHÔNG ĐẠT (REJECT)">✕ KHÔNG ĐẠT (REJECT)</option>
             </select>
@@ -196,25 +189,23 @@
 
           <div class="col-span-2 pt-1">
             <div class="grid grid-cols-2 gap-2.5">
-              <button type="button" id="btn-pass" onclick="setOverallResult('PASS')" class="bg-teal-900/50 border border-teal-500 text-teal-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition">
-                <span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span> KẾT LUẬN: ĐẠT
+              <button type="button" id="btn-pass" onclick="setOverallResult('PASS')" class="bg-slate-900 border border-slate-700 text-slate-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> KẾT LUẬN: ĐẠT
               </button>
               <button type="button" id="btn-fail" onclick="setOverallResult('FAIL')" class="bg-slate-900 border border-slate-700 text-slate-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition">
                 <span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> KHÔNG ĐẠT
               </button>
             </div>
-            <input type="hidden" id="bd-ketqua" value="PASS">
+            <input type="hidden" id="bd-ketqua" value="PENDING">
           </div>
         </div>
       </div>
 
       <!-- 3. KÝ DUYỆT TRỰC TUYẾN (TỰ NHỚ CHỮ KÝ TRÊN MÁY) -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
-            <i data-lucide="pen-tool" class="w-4 h-4"></i> 3. Ký Duyệt (Tự Lưu Chữ Ký)
-          </h2>
-        </div>
+        <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="pen-tool" class="w-4 h-4"></i> 3. Ký Duyệt (Tự Lưu Chữ Ký)
+        </h2>
         <div class="grid grid-cols-2 gap-4 text-xs">
           <div>
             <div class="flex justify-between items-center mb-1.5">
@@ -250,10 +241,10 @@
       </div>
 
       <div class="preview-scaler w-full flex justify-center">
-        <div id="certificate-container" class="p-10 shadow-2xl flex flex-col text-xs">
+        <div id="certificate-container" class="p-8 shadow-2xl flex flex-col text-xs">
 
           <!-- Header Biểu Mẫu -->
-          <div class="flex justify-between items-start border-b-2 border-slate-800 pb-4 mb-5">
+          <div class="flex justify-between items-start border-b-2 border-slate-800 pb-3.5 mb-4">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 bg-teal-700 text-white font-black text-sm flex items-center justify-center rounded-lg tracking-tight">CSSD</div>
               <div>
@@ -272,13 +263,13 @@
           </div>
 
           <!-- Tiêu Đề Chính -->
-          <div class="text-center mb-5">
+          <div class="text-center mb-4">
             <h1 class="font-extrabold text-lg uppercase tracking-wide text-slate-900">PHIẾU KIỂM TRA CHẤT LƯỢNG LÒ TIỆT KHUẨN HƠI NƯỚC</h1>
             <p class="text-[11px] font-semibold text-slate-500 mt-0.5">(BOWIE-DICK TYPE 2, EXTERNAL INDICATOR & TYPE 5 REPORT)</p>
           </div>
 
           <!-- Bảng Thông Số -->
-          <table class="w-full text-xs text-center border-collapse border border-slate-300 mb-5">
+          <table class="w-full text-xs text-center border-collapse border border-slate-300 mb-4">
             <tr class="bg-slate-100 font-bold text-slate-700">
               <td class="border border-slate-300 p-2 w-1/4">Thiết bị hấp</td>
               <td class="border border-slate-300 p-2 w-1/4">Số mẻ (Cycle)</td>
@@ -298,32 +289,32 @@
               <td class="border border-slate-300 p-2">Kết luận chung</td>
             </tr>
             <tr>
-              <td class="border border-slate-300 p-2 font-bold text-emerald-700" id="pr-kq-t2">✓ ĐẠT (PASS)</td>
-              <td class="border border-slate-300 p-2 font-bold text-emerald-700" id="pr-kq-dot">✓ ĐẠT</td>
-              <td class="border border-slate-300 p-2 font-bold text-emerald-700" id="pr-kq-t5">✓ ĐẠT (ACCEPT)</td>
+              <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-t2">Chờ đánh giá</td>
+              <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-dot">Chờ đánh giá</td>
+              <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-t5">Chờ đánh giá</td>
               <td class="border border-slate-300 p-2">
-                <span id="pr-kq-badge" class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-2.5 py-0.5 rounded text-[11px]">✓ ĐẠT (PASS)</span>
+                <span id="pr-kq-badge" class="inline-block bg-slate-100 text-slate-500 border border-slate-300 font-bold px-2.5 py-0.5 rounded text-[11px]">CHỜ ĐÁNH GIÁ</span>
               </td>
             </tr>
           </table>
 
-          <!-- Khung Hình Ảnh Minh Chứng -->
-          <div class="border border-slate-300 rounded-lg flex-1 flex flex-col mb-5 overflow-hidden">
+          <!-- Khung Hình Ảnh Minh Chứng (Phóng lớn tối đa để đọc rõ giấy in nhiệt) -->
+          <div class="border border-slate-300 rounded-lg flex-1 flex flex-col mb-4 overflow-hidden">
             <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 px-3 py-1.5 bg-slate-50 border-b border-slate-300 uppercase">
               <span>Ảnh tổ hợp minh chứng thực tế</span>
               <span id="pr-verify-mode" class="font-mono text-teal-700">Xác nhận trực quan KTV</span>
             </div>
-            <div class="flex-1 flex items-center justify-center p-3 bg-slate-50/40 min-h-[280px]">
+            <div class="flex-1 flex items-center justify-center p-2 bg-slate-50/40 min-h-[380px]">
               <p id="pr-img-placeholder" class="text-slate-400 text-xs italic">Hình ảnh kiểm định sẽ xuất hiện tại đây</p>
-              <img id="pr-img" class="hidden max-h-[340px] max-w-full object-contain rounded" alt="Minh chứng">
+              <img id="pr-img" class="hidden max-h-[460px] max-w-full object-contain rounded" alt="Minh chứng">
             </div>
           </div>
 
           <!-- Khu Vực Chữ Ký -->
-          <div class="grid grid-cols-2 text-center text-xs mb-4 pt-2">
+          <div class="grid grid-cols-2 text-center text-xs mb-3 pt-1">
             <div>
               <p class="font-bold text-slate-800">KỸ THUẬT VIÊN VẬN HÀNH</p>
-              <p class="text-[10px] italic text-slate-500 mb-2">(Ký và ghi rõ họ tên)</p>
+              <p class="text-[10px] italic text-slate-500 mb-1.5">(Ký và ghi rõ họ tên)</p>
               <div class="h-16 flex items-center justify-center">
                 <img id="pr-sign-ktv" class="hidden max-h-16 object-contain" alt="KTV Sign">
               </div>
@@ -331,7 +322,7 @@
             </div>
             <div>
               <p class="font-bold text-slate-800">ĐIỀU DƯỠNG TRƯỞNG / KSNK DUYỆT</p>
-              <p class="text-[10px] italic text-slate-500 mb-2">(Ký và xác nhận chất lượng)</p>
+              <p class="text-[10px] italic text-slate-500 mb-1.5">(Ký và xác nhận chất lượng)</p>
               <div class="h-16 flex items-center justify-center">
                 <img id="pr-sign-ql" class="hidden max-h-16 object-contain" alt="QL Sign">
               </div>
@@ -354,26 +345,6 @@
 
   </main>
 
-  <!-- MODAL CÀI ĐẶT GEMINI API KEY -->
-  <div id="api-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex justify-between items-center">
-        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-          <i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i> Cấu hình Gemini Vision AI
-        </h3>
-        <button onclick="closeApiModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
-      </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Dán mã API Key miễn phí từ <a href="https://aistudio.google.com/apikey" target="_blank" class="text-sky-400 underline font-semibold">Google AI Studio</a> để bật tính năng quét 1 chạm đọc toàn bộ 3 chỉ thị và giấy in nhiệt Belimed. Key chỉ lưu cục bộ trên trình duyệt của bạn.
-      </p>
-      <input type="password" id="gemini-api-key" placeholder="AIzaSy..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-white font-mono outline-none focus:border-sky-500">
-      <div class="flex justify-end gap-2">
-        <button onclick="closeApiModal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold">Đóng</button>
-        <button onclick="saveApiKey()" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold">Lưu API Key</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL CAMERA TRỰC TIẾP -->
   <div id="camera-modal" class="fixed inset-0 z-50 bg-black/95 hidden flex-col items-center justify-between p-4">
     <div class="w-full max-w-md flex justify-between items-center text-white">
@@ -393,42 +364,21 @@
   <script>
     lucide.createIcons();
 
-    let cameraStream = null;
-    let currentImageBase64 = null; // Chuỗi base64 thuần (không có prefix data:image/...)
-    const signPads = {};
+    // ==========================================
+    // CẤU HÌNH CLOUDFLARE WORKER (THAY LINK CỦA BẠN VÀO ĐÂY)
+    // ==========================================
+    const WORKER_URL = 'https://cssd-ai-proxy.ten-cua-ban.workers.dev';
 
-    // Danh sách các ô thông tin tĩnh tự động lưu trên máy
+    let cameraStream = null;
+    let currentImageBase64 = null;
+    const signPads = {};
     const PERSIST_FIELDS = ['bd-bv', 'bd-khoa', 'bd-may', 'bd-lot', 'bd-exp', 'bd-ten-ktv', 'bd-ten-ql'];
 
     // ==========================================
-    // 1. QUẢN LÝ API KEY & QUÉT AI VISION (HƯỚNG 1)
+    // 1. QUÉT AI TỰ ĐỘNG QUA CLOUDFLARE WORKER
     // ==========================================
-    function openApiModal() {
-      document.getElementById('gemini-api-key').value = localStorage.getItem('cssd_gemini_key') || '';
-      const m = document.getElementById('api-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
-    }
-
-    function closeApiModal() {
-      const m = document.getElementById('api-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
-    }
-
-    function saveApiKey() {
-      const key = document.getElementById('gemini-api-key').value.trim();
-      if (key) localStorage.setItem('cssd_gemini_key', key);
-      else localStorage.removeItem('cssd_gemini_key');
-      closeApiModal();
-      alert(key ? 'Đã lưu Gemini API Key! Bấm "Quét AI Tự Động" sau khi tải ảnh.' : 'Đã xóa API Key.');
-    }
-
     async function runGeminiVision() {
       if (!currentImageBase64) return alert('Vui lòng chụp hoặc tải ảnh tổ hợp lên trước!');
-      const apiKey = localStorage.getItem('cssd_gemini_key');
-      if (!apiKey) {
-        openApiModal();
-        return;
-      }
 
       const btn = document.getElementById('btn-ai-scan');
       const badge = document.getElementById('ai-badge');
@@ -440,45 +390,16 @@
       badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold animate-pulse';
       lucide.createIcons();
 
-      const prompt = `Bạn là chuyên gia kiểm soát nhiễm khuẩn CSSD. Hãy phân tích ảnh tổ hợp kiểm định lò hấp hơi nước này và trả về DUY NHẤT một JSON hợp lệ theo cấu trúc sau (không thêm markdown):
-{
-  "bowie_dick_pass": true/false,
-  "external_dot_pass": true/false,
-  "type5_pass": true/false,
-  "lot": "mã số LOT trên vỏ gói 3M (VD: 202803CV), nếu không thấy để rỗng",
-  "exp": "hạn dùng dạng YYYY-MM-DD trên vỏ gói 3M (VD: 2028-03-17), nếu không thấy để rỗng",
-  "cycle_no": "số mẻ (Current no.) trên giấy in nhiệt Belimed (VD: 004449), nếu không thấy để rỗng",
-  "test_date": "ngày chạy (Program start) dạng YYYY-MM-DD, nếu không thấy để rỗng",
-  "test_time": "giờ chạy (Program start) dạng HH:MM, nếu không thấy để rỗng",
-  "note": "nhận xét ngắn gọn 1 câu bằng tiếng Việt về 3 chỉ thị"
-}
-Lưu ý:
-- bowie_dick_pass = true nếu tờ Bowie-Dick chuyển đen đồng đều, không có vùng sáng/vàng ở tâm.
-- external_dot_pass = true nếu chấm tròn chỉ thị ngoài góc trên-phải vỏ gói 3M đã chuyển đen đồng nhất.
-- type5_pass = true nếu vạch mực đen trên que Type 5 đã chạy vượt qua vạch ranh giới vào vùng xanh ACCEPT.`;
-
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+        const res = await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: 'image/jpeg', data: currentImageBase64 } }
-              ]
-            }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+          body: JSON.stringify({ imageBase64: currentImageBase64 })
         });
 
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'Lỗi kết nối Gemini API');
+        const result = await res.json();
+        if (!res.ok || result.error) throw new Error(result.error || 'Lỗi kết nối máy chủ AI');
 
-        const rawText = data.candidates[0].content.parts[0].text;
-        const result = JSON.parse(rawText);
-
-        // Tự động điền toàn bộ dữ liệu AI đọc được vào Form
         if (result.lot) document.getElementById('bd-lot').value = result.lot.toUpperCase();
         if (result.exp) document.getElementById('bd-exp').value = result.exp;
         if (result.cycle_no) document.getElementById('bd-me').value = result.cycle_no;
@@ -515,7 +436,7 @@ Lưu ý:
     }
 
     // ==========================================
-    // 2. CAMERA & UPLOAD ẢNH (NÉN NHẸ ĐỂ AI ĐỌC NHANH)
+    // 2. CAMERA & UPLOAD ẢNH
     // ==========================================
     async function openCameraModal() {
       const modal = document.getElementById('camera-modal');
@@ -558,7 +479,6 @@ Lưu ý:
     function processUploadedImage(dataUrl) {
       const img = new Image();
       img.onload = () => {
-        // Resize tối đa 1280px để hiển thị nét & gửi AI siêu nhanh
         const maxDim = 1280;
         let w = img.width, h = img.height;
         if (w > maxDim || h > maxDim) {
@@ -584,7 +504,7 @@ Lưu ý:
     }
 
     // ==========================================
-    // 3. THAO TÁC NHANH 5 GIÂY (HƯỚNG 2) & ĐỒNG BỘ
+    // 3. THAO TÁC NHANH 5 GIÂY & ĐỒNG BỘ
     // ==========================================
     function quickMachine(name) {
       document.getElementById('bd-may').value = name;
@@ -601,10 +521,17 @@ Lưu ý:
     }
 
     function autoCalcOverall() {
-      const t2 = !document.getElementById('bd-kq-t2').value.includes('KHÔNG');
-      const dot = !document.getElementById('bd-kq-dot').value.includes('KHÔNG');
-      const t5 = !document.getElementById('bd-kq-t5').value.includes('KHÔNG');
-      setOverallResult(t2 && dot && t5 ? 'PASS' : 'FAIL');
+      const v2 = document.getElementById('bd-kq-t2').value;
+      const vDot = document.getElementById('bd-kq-dot').value;
+      const v5 = document.getElementById('bd-kq-t5').value;
+
+      if (v2 === 'PENDING' || vDot === 'PENDING' || v5 === 'PENDING') {
+        setOverallResult('PENDING');
+      } else if (v2.includes('KHÔNG') || vDot.includes('KHÔNG') || v5.includes('KHÔNG')) {
+        setOverallResult('FAIL');
+      } else {
+        setOverallResult('PASS');
+      }
       syncForm();
     }
 
@@ -614,16 +541,23 @@ Lưu ý:
       const btnFail = document.getElementById('btn-fail');
       const badge = document.getElementById('pr-kq-badge');
 
+      const idleBtn = 'bg-slate-900 border border-slate-700 text-slate-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition';
+
       if (val === 'PASS') {
         btnPass.className = 'bg-teal-900/50 border border-teal-500 text-teal-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition';
-        btnFail.className = 'bg-slate-900 border border-slate-700 text-slate-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition';
+        btnFail.className = idleBtn;
         badge.className = 'inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-2.5 py-0.5 rounded text-[11px]';
         badge.innerText = '✓ ĐẠT (PASS)';
-      } else {
+      } else if (val === 'FAIL') {
         btnFail.className = 'bg-rose-900/50 border border-rose-500 text-rose-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition';
-        btnPass.className = 'bg-slate-900 border border-slate-700 text-slate-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition';
+        btnPass.className = idleBtn;
         badge.className = 'inline-block bg-rose-100 text-rose-800 border border-rose-300 font-extrabold px-2.5 py-0.5 rounded text-[11px]';
         badge.innerText = '✕ KHÔNG ĐẠT (FAIL)';
+      } else {
+        btnPass.className = idleBtn;
+        btnFail.className = idleBtn;
+        badge.className = 'inline-block bg-slate-100 text-slate-500 border border-slate-300 font-bold px-2.5 py-0.5 rounded text-[11px]';
+        badge.innerText = 'CHỜ ĐÁNH GIÁ';
       }
       updateQR();
     }
@@ -671,9 +605,16 @@ Lưu ý:
       const applyCell = (selectId, cellId) => {
         const val = document.getElementById(selectId).value;
         const cell = document.getElementById(cellId);
-        const fail = val.includes('KHÔNG');
-        cell.innerText = (fail ? '✕ ' : '✓ ') + val;
-        cell.className = fail ? 'border border-slate-300 p-2 font-bold text-rose-600 text-[11px]' : 'border border-slate-300 p-2 font-bold text-emerald-700 text-[11px]';
+        if (val === 'PENDING') {
+          cell.innerText = 'Chờ đánh giá';
+          cell.className = 'border border-slate-300 p-2 font-medium text-slate-400 text-[11px]';
+        } else if (val.includes('KHÔNG')) {
+          cell.innerText = '✕ ' + val;
+          cell.className = 'border border-slate-300 p-2 font-bold text-rose-600 text-[11px]';
+        } else {
+          cell.innerText = '✓ ' + val;
+          cell.className = 'border border-slate-300 p-2 font-bold text-emerald-700 text-[11px]';
+        }
       };
       applyCell('bd-kq-t2', 'pr-kq-t2');
       applyCell('bd-kq-dot', 'pr-kq-dot');
@@ -702,7 +643,7 @@ Lưu ý:
     });
 
     // ==========================================
-    // 4. CHỮ KÝ CẢM ỨNG (TỰ LƯU & KHÔI PHỤC TỪ LOCALSTORAGE)
+    // 4. CHỮ KÝ CẢM ỨNG (TỰ LƯU & KHÔI PHỤC)
     // ==========================================
     function initSignaturePad(key, canvasId, previewImgId) {
       const canvas = document.getElementById(canvasId);
@@ -716,7 +657,6 @@ Lưu ý:
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#1e3a8a';
 
-      // Khôi phục chữ ký đã lưu (nếu có)
       const savedSign = localStorage.getItem('cssd_sign_' + key);
       if (savedSign) {
         const img = new Image();
