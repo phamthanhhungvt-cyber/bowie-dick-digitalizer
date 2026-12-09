@@ -96,7 +96,7 @@
           <i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI TỰ ĐỘNG (Đọc 3 Test + LOT/EXP + Giấy In)
         </button>
 
-        <div id="ai-summary" class="hidden bg-slate-900/90 border border-sky-500/40 rounded-xl p-3 text-[11px] text-sky-200 space-y-1"></div>
+        <div id="ai-summary" class="hidden bg-slate-900/90 border border-sky-500/40 rounded-xl p-3 text-[11px] text-sky-200 space-y-2"></div>
       </div>
 
       <!-- 2. THÔNG TIN HỒ SƠ -->
@@ -179,7 +179,7 @@
             </select>
           </div>
           <div class="col-span-2">
-            <label class="block text-amber-300 font-semibold mb-1">3. Chỉ thị tích hợp (Type 5) — AI tự đọc (KTV đối chiếu lại)</label>
+            <label class="block text-amber-300 font-semibold mb-1">3. Chỉ thị tích hợp (Type 5) — AI tự zoom cận cảnh (KTV đối chiếu)</label>
             <select id="bd-kq-t5" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500 transition">
               <option value="PENDING">-- Chờ đánh giá --</option>
               <option value="ĐẠT (ACCEPT)">✓ ĐẠT (ACCEPT)</option>
@@ -371,12 +371,37 @@
 
     let cameraStream = null;
     let currentImageBase64 = null;
+    let originalImageObj = null;
     const signPads = {};
     const PERSIST_FIELDS = ['bd-bv', 'bd-khoa', 'bd-may', 'bd-lot', 'bd-exp', 'bd-ten-ktv', 'bd-ten-ql'];
 
     // ==========================================
-    // 1. QUÉT AI TỰ ĐỘNG (ĐỌC CẢ 3 CHỈ THỊ + NHẮC ĐỐI CHIẾU TYPE 5)
+    // 1. QUÉT AI TỰ ĐỘNG (AUTO-ZOOM 2 NHỊP CHO TYPE 5)
     // ==========================================
+    function cropType5FromOriginal(box) {
+      if (!originalImageObj || !Array.isArray(box) || box.length !== 4) return null;
+      const [ymin, xmin, ymax, xmax] = box;
+      const imgW = originalImageObj.width;
+      const imgH = originalImageObj.height;
+
+      const padY = (ymax - ymin) * 0.15;
+      const padX = (xmax - xmin) * 0.15;
+      const sx = Math.max(0, Math.floor(((xmin - padX) / 1000) * imgW));
+      const sy = Math.max(0, Math.floor(((ymin - padY) / 1000) * imgH));
+      const ex = Math.min(imgW, Math.ceil(((xmax + padX) / 1000) * imgW));
+      const ey = Math.min(imgH, Math.ceil(((ymax + padY) / 1000) * imgH));
+      const sw = ex - sx;
+      const sh = ey - sy;
+      if (sw < 20 || sh < 20) return null;
+
+      const c = document.createElement('canvas');
+      c.width = sw;
+      c.height = sh;
+      c.getContext('2d').drawImage(originalImageObj, sx, sy, sw, sh, 0, 0, sw, sh);
+      const dataUrl = c.toDataURL('image/jpeg', 0.95);
+      return { dataUrl, base64: dataUrl.split(',')[1] };
+    }
+
     async function runGeminiVision() {
       if (!currentImageBase64) return alert('Vui lòng chụp hoặc tải ảnh tổ hợp lên trước!');
 
@@ -386,16 +411,17 @@
       const type5Select = document.getElementById('bd-kq-t5');
 
       btn.disabled = true;
-      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Đang phân tích ảnh bằng AI...';
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Nhịp 1/2: Đang đọc tổng thể & tìm que Type 5...';
       badge.innerText = 'AI đang đọc...';
       badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold animate-pulse';
       lucide.createIcons();
 
       try {
+        // NHỊP 1: Đọc toàn ảnh + lấy tọa độ que Type 5
         const res = await fetch(WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ imageBase64: currentImageBase64 })
+          body: JSON.stringify({ mode: 'full', imageBase64: currentImageBase64 })
         });
 
         const result = await res.json();
@@ -410,22 +436,51 @@
         document.getElementById('bd-kq-t2').value = result.bowie_dick_pass ? 'ĐẠT (PASS)' : 'KHÔNG ĐẠT (FAIL)';
         document.getElementById('bd-kq-dot').value = result.external_dot_pass ? 'ĐẠT (Đen đồng nhất)' : 'KHÔNG ĐẠT (Chưa đen đều)';
 
-        // AI tự động điền Type 5 + giữ viền vàng nhẹ nhắc KTV đối chiếu mắt thường
-        type5Select.value = result.type5_pass ? 'ĐẠT (ACCEPT)' : 'KHÔNG ĐẠT (REJECT)';
+        let finalType5Pass = result.type5_pass;
+        let type5Note = '';
+        let croppedPreviewHtml = '';
+
+        // NHỊP 2: Tự động cắt & phóng to que Type 5 từ ảnh gốc để soi độc lập
+        const cropped = cropType5FromOriginal(result.type5_box);
+        if (cropped) {
+          btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Nhịp 2/2: Đang zoom cận cảnh soi que Type 5...';
+          lucide.createIcons();
+
+          croppedPreviewHtml = `
+            <div class="pt-1.5 border-t border-slate-700/80 flex items-center gap-3">
+              <img src="${cropped.dataUrl}" class="h-14 w-auto rounded border border-amber-400/50 bg-black object-contain" alt="Zoom Type 5">
+              <div class="text-[10px] text-slate-300">Ảnh cắt tự động que Type 5 từ ảnh gốc độ phân giải cao</div>
+            </div>
+          `;
+
+          const res2 = await fetch(WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ mode: 'type5_only', imageBase64: cropped.base64 })
+          });
+          const result2 = await res2.json();
+          if (res2.ok && !result2.error && typeof result2.type5_pass === 'boolean') {
+            finalType5Pass = result2.type5_pass;
+            type5Note = result2.type5_note || '';
+          }
+        }
+
+        type5Select.value = finalType5Pass ? 'ĐẠT (ACCEPT)' : 'KHÔNG ĐẠT (REJECT)';
         type5Select.classList.add('ring-2', 'ring-amber-400', 'border-amber-400');
 
         autoCalcOverall();
-        document.getElementById('pr-verify-mode').innerText = 'Đã xác thực bởi Gemini AI Vision';
+        document.getElementById('pr-verify-mode').innerText = 'Đã xác thực bởi Gemini AI Vision (Auto-Zoom)';
 
-        const allPass = result.bowie_dick_pass && result.external_dot_pass && result.type5_pass;
+        const allPass = result.bowie_dick_pass && result.external_dot_pass && finalType5Pass;
         badge.innerText = allPass ? 'AI: 3/3 ĐẠT' : 'AI: CẦN KIỂM TRA';
         badge.className = allPass
           ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold'
           : 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
 
         summary.innerHTML = `
-          <div><strong class="text-sky-400">✨ Nhận xét AI:</strong> ${result.note || 'Đã trích xuất xong dữ liệu.'}</div>
-          <div class="text-amber-300/90 pt-1 border-t border-slate-700/80">💡 Lưu ý: KTV vui lòng đối chiếu lại vạch mực Type 5 bằng mắt thường trước khi xuất PDF.</div>
+          <div><strong class="text-sky-400">✨ Tổng thể:</strong> ${result.note || 'Đã trích xuất xong.'}</div>
+          ${type5Note ? `<div><strong class="text-amber-300">🔍 Soi cận cảnh Type 5:</strong> ${type5Note}</div>` : ''}
+          ${croppedPreviewHtml}
         `;
         summary.classList.remove('hidden');
 
@@ -486,6 +541,7 @@
     function processUploadedImage(dataUrl) {
       const img = new Image();
       img.onload = () => {
+        originalImageObj = img;
         const maxDim = 2048;
         let w = img.width, h = img.height;
         if (w > maxDim || h > maxDim) {
