@@ -479,7 +479,7 @@
     function processUploadedImage(dataUrl) {
       const img = new Image();
       img.onload = () => {
-        const maxDim = 1280;
+        const maxDim = 2048;
         let w = img.width, h = img.height;
         if (w > maxDim || h > maxDim) {
           if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
@@ -488,7 +488,7 @@
         const canvas = document.getElementById('capture-canvas');
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        const compressedUrl = canvas.toDataURL('image/jpeg', 0.88);
+        const compressedUrl = canvas.toDataURL('image/jpeg', 0.92);
         currentImageBase64 = compressedUrl.split(',')[1];
 
         document.getElementById('bd-img-preview').src = compressedUrl;
