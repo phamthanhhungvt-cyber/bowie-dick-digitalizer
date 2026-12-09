@@ -179,7 +179,7 @@
             </select>
           </div>
           <div class="col-span-2">
-            <label class="block text-amber-300 font-semibold mb-1">3. Chỉ thị tích hợp (Type 5) — AI tự zoom cận cảnh (KTV đối chiếu)</label>
+            <label class="block text-amber-300 font-semibold mb-1">3. Chỉ thị tích hợp (Type 5) — AI tự zoom 3x bấc giấy (KTV đối chiếu)</label>
             <select id="bd-kq-t5" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500 transition">
               <option value="PENDING">-- Chờ đánh giá --</option>
               <option value="ĐẠT (ACCEPT)">✓ ĐẠT (ACCEPT)</option>
@@ -376,7 +376,7 @@
     const PERSIST_FIELDS = ['bd-bv', 'bd-khoa', 'bd-may', 'bd-lot', 'bd-exp', 'bd-ten-ktv', 'bd-ten-ql'];
 
     // ==========================================
-    // 1. QUÉT AI TỰ ĐỘNG (AUTO-ZOOM 2 NHỊP CHO TYPE 5)
+    // 1. QUÉT AI TỰ ĐỘNG (ZOOM 3X + TĂNG TƯƠNG PHẢN + FAIL-SAFE TYPE 5)
     // ==========================================
     function cropType5FromOriginal(box) {
       if (!originalImageObj || !Array.isArray(box) || box.length !== 4) return null;
@@ -394,11 +394,16 @@
       const sh = ey - sy;
       if (sw < 20 || sh < 20) return null;
 
+      // Phóng to 3x + đẩy tương phản Đỏ/Xanh/Đen để AI nhìn rõ dải bấc giấy
+      const scale = 3;
       const c = document.createElement('canvas');
-      c.width = sw;
-      c.height = sh;
-      c.getContext('2d').drawImage(originalImageObj, sx, sy, sw, sh, 0, 0, sw, sh);
-      const dataUrl = c.toDataURL('image/jpeg', 0.95);
+      c.width = sw * scale;
+      c.height = sh * scale;
+      const ctx = c.getContext('2d');
+      ctx.filter = 'contrast(145%) brightness(105%) saturate(125%)';
+      ctx.drawImage(originalImageObj, sx, sy, sw, sh, 0, 0, c.width, c.height);
+
+      const dataUrl = c.toDataURL('image/jpeg', 0.96);
       return { dataUrl, base64: dataUrl.split(',')[1] };
     }
 
@@ -436,20 +441,20 @@
         document.getElementById('bd-kq-t2').value = result.bowie_dick_pass ? 'ĐẠT (PASS)' : 'KHÔNG ĐẠT (FAIL)';
         document.getElementById('bd-kq-dot').value = result.external_dot_pass ? 'ĐẠT (Đen đồng nhất)' : 'KHÔNG ĐẠT (Chưa đen đều)';
 
-        let finalType5Pass = result.type5_pass;
-        let type5Note = '';
+        let finalType5Pass = false;
+        let type5Note = 'Không tìm thấy khung que Type 5 trong ảnh.';
         let croppedPreviewHtml = '';
 
-        // NHỊP 2: Tự động cắt & phóng to que Type 5 từ ảnh gốc để soi độc lập
+        // NHỊP 2: Cắt phóng to 3x + tăng tương phản que Type 5 để soi dải bấc giấy
         const cropped = cropType5FromOriginal(result.type5_box);
         if (cropped) {
-          btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Nhịp 2/2: Đang zoom cận cảnh soi que Type 5...';
+          btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Nhịp 2/2: Đang zoom 3x soi dải bấc giấy Type 5...';
           lucide.createIcons();
 
           croppedPreviewHtml = `
             <div class="pt-1.5 border-t border-slate-700/80 flex items-center gap-3">
-              <img src="${cropped.dataUrl}" class="h-14 w-auto rounded border border-amber-400/50 bg-black object-contain" alt="Zoom Type 5">
-              <div class="text-[10px] text-slate-300">Ảnh cắt tự động que Type 5 từ ảnh gốc độ phân giải cao</div>
+              <img src="${cropped.dataUrl}" class="h-14 w-auto rounded border border-amber-400/60 bg-black object-contain" alt="Zoom Type 5">
+              <div class="text-[10px] text-slate-300">Ảnh zoom 3x tăng tương phản dải bấc giấy Type 5 mà AI vừa soi</div>
             </div>
           `;
 
@@ -459,9 +464,13 @@
             body: JSON.stringify({ mode: 'type5_only', imageBase64: cropped.base64 })
           });
           const result2 = await res2.json();
-          if (res2.ok && !result2.error && typeof result2.type5_pass === 'boolean') {
-            finalType5Pass = result2.type5_pass;
-            type5Note = result2.type5_note || '';
+          if (res2.ok && !result2.error) {
+            if (typeof result2.dark_bar_entered_green === 'boolean') {
+              finalType5Pass = (result2.dark_bar_entered_green === true && result2.confidence === 'high');
+            } else if (typeof result2.type5_pass === 'boolean') {
+              finalType5Pass = result2.type5_pass;
+            }
+            type5Note = result2.green_window_observation || result2.type5_note || '';
           }
         }
 
@@ -469,7 +478,7 @@
         type5Select.classList.add('ring-2', 'ring-amber-400', 'border-amber-400');
 
         autoCalcOverall();
-        document.getElementById('pr-verify-mode').innerText = 'Đã xác thực bởi Gemini AI Vision (Auto-Zoom)';
+        document.getElementById('pr-verify-mode').innerText = 'Đã xác thực bởi Gemini AI Vision (Zoom 3x)';
 
         const allPass = result.bowie_dick_pass && result.external_dot_pass && finalType5Pass;
         badge.innerText = allPass ? 'AI: 3/3 ĐẠT' : 'AI: CẦN KIỂM TRA';
@@ -479,7 +488,7 @@
 
         summary.innerHTML = `
           <div><strong class="text-sky-400">✨ Tổng thể:</strong> ${result.note || 'Đã trích xuất xong.'}</div>
-          ${type5Note ? `<div><strong class="text-amber-300">🔍 Soi cận cảnh Type 5:</strong> ${type5Note}</div>` : ''}
+          <div><strong class="text-amber-300">🔍 Dải bấc giấy Type 5:</strong> ${type5Note}</div>
           ${croppedPreviewHtml}
         `;
         summary.classList.remove('hidden');
