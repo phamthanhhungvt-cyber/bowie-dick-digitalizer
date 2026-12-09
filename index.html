@@ -93,7 +93,7 @@
         </div>
 
         <button id="btn-ai-scan" onclick="runGeminiVision()" disabled class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition">
-          <i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI TỰ ĐỘNG (Đọc 3 Test + LOT/EXP + Giấy In)
+          <i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI TỰ ĐỘNG (Đọc Bowie-Dick + LOT/EXP + Giấy In)
         </button>
 
         <div id="ai-summary" class="hidden bg-slate-900/90 border border-sky-500/40 rounded-xl p-3 text-[11px] text-sky-200 space-y-1"></div>
@@ -179,9 +179,9 @@
             </select>
           </div>
           <div class="col-span-2">
-            <label class="block text-slate-400 mb-1">3. Chỉ thị tích hợp (Type 5)</label>
-            <select id="bd-kq-t5" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500">
-              <option value="PENDING">-- Chờ đánh giá --</option>
+            <label class="block text-amber-300 font-semibold mb-1">3. Chỉ thị tích hợp (Type 5) — Bắt buộc KTV tự xác nhận</label>
+            <select id="bd-kq-t5" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500 transition">
+              <option value="PENDING">-- Chờ KTV soi mắt thường & chọn --</option>
               <option value="ĐẠT (ACCEPT)">✓ ĐẠT (ACCEPT)</option>
               <option value="KHÔNG ĐẠT (REJECT)">✕ KHÔNG ĐẠT (REJECT)</option>
             </select>
@@ -291,7 +291,7 @@
             <tr>
               <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-t2">Chờ đánh giá</td>
               <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-dot">Chờ đánh giá</td>
-              <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-t5">Chờ đánh giá</td>
+              <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-t5">Chờ KTV xác nhận</td>
               <td class="border border-slate-300 p-2">
                 <span id="pr-kq-badge" class="inline-block bg-slate-100 text-slate-500 border border-slate-300 font-bold px-2.5 py-0.5 rounded text-[11px]">CHỜ ĐÁNH GIÁ</span>
               </td>
@@ -365,7 +365,7 @@
     lucide.createIcons();
 
     // ==========================================
-    // CẤU HÌNH CLOUDFLARE WORKER (THAY LINK CỦA BẠN VÀO ĐÂY)
+    // CẤU HÌNH GOOGLE APPS SCRIPT PROXY
     // ==========================================
     const WORKER_URL = 'https://script.google.com/macros/s/AKfycbzGHkEBM594KTUZ8Q_J54O0L1U9cqn0w_fxLpCAOZCerPQ24ee-YJfYkGADpRhFjIHb/exec';
 
@@ -375,7 +375,7 @@
     const PERSIST_FIELDS = ['bd-bv', 'bd-khoa', 'bd-may', 'bd-lot', 'bd-exp', 'bd-ten-ktv', 'bd-ten-ql'];
 
     // ==========================================
-    // 1. QUÉT AI TỰ ĐỘNG QUA CLOUDFLARE WORKER
+    // 1. QUÉT AI TỰ ĐỘNG (HUMAN-IN-THE-LOOP CHO TYPE 5)
     // ==========================================
     async function runGeminiVision() {
       if (!currentImageBase64) return alert('Vui lòng chụp hoặc tải ảnh tổ hợp lên trước!');
@@ -383,6 +383,7 @@
       const btn = document.getElementById('btn-ai-scan');
       const badge = document.getElementById('ai-badge');
       const summary = document.getElementById('ai-summary');
+      const type5Select = document.getElementById('bd-kq-t5');
 
       btn.disabled = true;
       btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Đang phân tích ảnh bằng AI...';
@@ -408,18 +409,21 @@
 
         document.getElementById('bd-kq-t2').value = result.bowie_dick_pass ? 'ĐẠT (PASS)' : 'KHÔNG ĐẠT (FAIL)';
         document.getElementById('bd-kq-dot').value = result.external_dot_pass ? 'ĐẠT (Đen đồng nhất)' : 'KHÔNG ĐẠT (Chưa đen đều)';
-        document.getElementById('bd-kq-t5').value = result.type5_pass ? 'ĐẠT (ACCEPT)' : 'KHÔNG ĐẠT (REJECT)';
 
-        const allPass = result.bowie_dick_pass && result.external_dot_pass && result.type5_pass;
-        setOverallResult(allPass ? 'PASS' : 'FAIL');
-        document.getElementById('pr-verify-mode').innerText = 'Đã xác thực bởi Gemini AI Vision';
+        // KHÓA AN TOÀN: Không để AI tự điền Type 5, ép về chờ KTV xác nhận bằng mắt thường
+        type5Select.value = 'PENDING';
+        type5Select.classList.add('ring-2', 'ring-amber-400', 'border-amber-400');
 
-        badge.innerText = allPass ? 'AI: 3/3 ĐẠT' : 'AI: CẦN KIỂM TRA';
-        badge.className = allPass
-          ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold'
-          : 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
+        autoCalcOverall();
+        document.getElementById('pr-verify-mode').innerText = 'AI hỗ trợ OCR • KTV xác nhận Type 5';
 
-        summary.innerHTML = `<strong class="text-sky-400">✨ Nhận xét AI:</strong> ${result.note || 'Đã trích xuất xong dữ liệu.'}`;
+        badge.innerText = 'AI xong • Chờ KTV duyệt Type 5';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold';
+
+        summary.innerHTML = `
+          <div><strong class="text-sky-400">✨ Nhận xét AI:</strong> ${result.note || 'Đã trích xuất xong dữ liệu.'}</div>
+          <div class="text-amber-300 font-bold pt-1 border-t border-slate-700/80">⚠️ Bắt buộc: KTV tự soi mắt thường que Chỉ thị Type 5 và bấm chọn ĐẠT / KHÔNG ĐẠT bên dưới.</div>
+        `;
         summary.classList.remove('hidden');
 
         savePersistentFields();
@@ -430,7 +434,7 @@
         badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI TỰ ĐỘNG (Đọc 3 Test + LOT/EXP + Giấy In)';
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI TỰ ĐỘNG (Đọc Bowie-Dick + LOT/EXP + Giấy In)';
         lucide.createIcons();
       }
     }
@@ -515,7 +519,9 @@
     function quickAllPass() {
       document.getElementById('bd-kq-t2').value = 'ĐẠT (PASS)';
       document.getElementById('bd-kq-dot').value = 'ĐẠT (Đen đồng nhất)';
-      document.getElementById('bd-kq-t5').value = 'ĐẠT (ACCEPT)';
+      const t5 = document.getElementById('bd-kq-t5');
+      t5.value = 'ĐẠT (ACCEPT)';
+      t5.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400');
       setOverallResult('PASS');
       syncForm();
     }
@@ -523,7 +529,12 @@
     function autoCalcOverall() {
       const v2 = document.getElementById('bd-kq-t2').value;
       const vDot = document.getElementById('bd-kq-dot').value;
-      const v5 = document.getElementById('bd-kq-t5').value;
+      const t5 = document.getElementById('bd-kq-t5');
+      const v5 = t5.value;
+
+      if (v5 !== 'PENDING') {
+        t5.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400');
+      }
 
       if (v2 === 'PENDING' || vDot === 'PENDING' || v5 === 'PENDING') {
         setOverallResult('PENDING');
@@ -602,12 +613,14 @@
       const gio = document.getElementById('bd-gio').value || '--:--';
       document.getElementById('pr-thoigian').innerText = ngay !== '---' ? `${ngay} • ${gio}` : '---';
 
-      const applyCell = (selectId, cellId) => {
+      const applyCell = (selectId, cellId, pendingText = 'Chờ đánh giá') => {
         const val = document.getElementById(selectId).value;
         const cell = document.getElementById(cellId);
         if (val === 'PENDING') {
-          cell.innerText = 'Chờ đánh giá';
-          cell.className = 'border border-slate-300 p-2 font-medium text-slate-400 text-[11px]';
+          cell.innerText = pendingText;
+          cell.className = selectId === 'bd-kq-t5'
+            ? 'border border-slate-300 p-2 font-bold text-amber-600 text-[11px]'
+            : 'border border-slate-300 p-2 font-medium text-slate-400 text-[11px]';
         } else if (val.includes('KHÔNG')) {
           cell.innerText = '✕ ' + val;
           cell.className = 'border border-slate-300 p-2 font-bold text-rose-600 text-[11px]';
@@ -618,7 +631,7 @@
       };
       applyCell('bd-kq-t2', 'pr-kq-t2');
       applyCell('bd-kq-dot', 'pr-kq-dot');
-      applyCell('bd-kq-t5', 'pr-kq-t5');
+      applyCell('bd-kq-t5', 'pr-kq-t5', 'Chờ KTV xác nhận');
 
       const now = new Date();
       document.getElementById('pr-ngaylap').innerText =
@@ -709,9 +722,18 @@
     }
 
     // ==========================================
-    // 5. XUẤT PDF A4
+    // 5. XUẤT PDF A4 (CÓ KHÓA AN TOÀN TYPE 5)
     // ==========================================
     async function exportPDF() {
+      const type5Select = document.getElementById('bd-kq-t5');
+      if (type5Select.value === 'PENDING') {
+        alert('⚠️ AN TOÀN CSSD: Vui lòng soi que Chỉ thị Type 5 bằng mắt thường và bấm chọn ĐẠT hoặc KHÔNG ĐẠT trước khi xuất phiếu PDF!');
+        type5Select.classList.add('ring-2', 'ring-amber-400', 'border-amber-400');
+        type5Select.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        type5Select.focus();
+        return;
+      }
+
       const el = document.getElementById('certificate-container');
       const scaler = document.querySelector('.preview-scaler');
       const prevTransform = scaler.style.transform;
