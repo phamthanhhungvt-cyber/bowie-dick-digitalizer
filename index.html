@@ -3,23 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>CSSD Test Digitalizer — Bowie-Dick & Type 5</title>
+  <title>CSSD Test Digitalizer — Bowie-Dick (Type 2) & Belimed MST-V</title>
   <link rel="shortcut icon" href="#">
 
-  <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-
-  <!-- PDF & QR Libraries -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
     body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
     .mono-font { font-family: 'JetBrains Mono', monospace; }
     canvas.sign-pad { touch-action: none; }
+    canvas#crop-canvas { touch-action: none; }
 
     #certificate-container {
       background: #ffffff;
@@ -37,7 +36,7 @@
 <body class="min-h-screen pb-12">
 
   <!-- TOP HEADER -->
-  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+  <header class="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-4 py-3">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center">
@@ -46,49 +45,64 @@
         <div>
           <h1 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
             CSSD Test Digitalizer
-            <span class="text-[10px] bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-full font-bold">AI + OFFLINE</span>
+            <span class="text-[10px] bg-teal-500/20 text-teal-300 border border-teal-500/30 px-2 py-0.5 rounded-full font-bold">TYPE 2 • 1 NHỊP</span>
           </h1>
-          <p class="text-[11px] text-slate-400">Số hóa phiếu Bowie-Dick (Type 2) & Chỉ thị tích hợp (Type 5)</p>
+          <p class="text-[11px] text-slate-400">Bowie-Dick (ISO 11140-4/5) & Kiểm chứng giấy in Belimed MST-V</p>
         </div>
       </div>
 
-      <button onclick="exportPDF()" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-teal-900/40 transition">
-        <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất PDF A4
-      </button>
+      <!-- TAB SWITCHER -->
+      <div class="flex items-center gap-1.5 bg-slate-950/80 border border-slate-800 rounded-xl p-1">
+        <button type="button" id="tab-btn-form" onclick="switchTab('form')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white flex items-center gap-1.5 transition">
+          <i data-lucide="file-check-2" class="w-3.5 h-3.5"></i> Kiểm định
+        </button>
+        <button type="button" id="tab-btn-logs" onclick="switchTab('logs')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition">
+          <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Nhật ký & Thống kê
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="saveCurrentLog()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+          <i data-lucide="save" class="w-3.5 h-3.5"></i> Lưu nhật ký
+        </button>
+        <button type="button" onclick="exportPDF()" class="px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-teal-900/40 transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Xuất PDF A4
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE -->
-  <main class="max-w-7xl mx-auto px-4 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <!-- ==================== TAB 1: KIỂM ĐỊNH BOWIE-DICK ==================== -->
+  <main id="tab-panel-form" class="max-w-7xl mx-auto px-4 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-    <!-- CỘT TRÁI: THAO TÁC NHANH (5 cột) -->
+    <!-- CỘT TRÁI: THAO TÁC (5 cột) -->
     <div class="lg:col-span-5 space-y-5">
 
-      <!-- 1. ẢNH MINH CHỨNG & QUÉT AI -->
+      <!-- 1. ẢNH MINH CHỨNG & QUÉT AI 1 NHỊP -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
-            <i data-lucide="camera" class="w-4 h-4"></i> 1. Ảnh Tổ Hợp Minh Chứng
+            <i data-lucide="camera" class="w-4 h-4"></i> 1. Ảnh Minh Chứng & Kiểm Tra
           </h2>
           <div class="flex items-center gap-1.5">
-            <button type="button" id="btn-check-backend" onclick="checkBackendHealth()" title="Kiểm tra phiên bản Google Apps Script" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 hover:bg-slate-700 text-sky-300 border border-slate-700 flex items-center gap-1 transition">
+            <button type="button" id="btn-check-backend" onclick="checkBackendHealth()" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 hover:bg-slate-700 text-sky-300 border border-slate-700 flex items-center gap-1 transition">
               <i data-lucide="wifi" class="w-3 h-3"></i> Kiểm tra
             </button>
             <span id="ai-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700">Sẵn sàng</span>
           </div>
         </div>
 
-        <div class="w-full min-h-[220px] rounded-xl bg-slate-950/80 border border-slate-700/80 flex items-center justify-center p-2 overflow-hidden">
+        <div class="w-full min-h-[210px] rounded-xl bg-slate-950/80 border border-slate-700/80 flex items-center justify-center p-2 overflow-hidden">
           <div id="upload-placeholder" class="text-center py-8 px-4">
             <i data-lucide="image-plus" class="w-9 h-9 mx-auto mb-2 text-slate-600"></i>
-            <p class="text-xs font-medium text-slate-300">Chụp 1 ảnh tổ hợp (Bowie-Dick + Vỏ gói + Type 5 + Giấy in)</p>
-            <p class="text-[10px] text-slate-500 mt-1">Không cần căn khung — chụp góc nào cũng được</p>
+            <p class="text-xs font-medium text-slate-300">Chụp tổ hợp: Tờ Bowie-Dick + Vỏ gói (LOT/EXP) + Giấy in Belimed</p>
+            <p class="text-[10px] text-slate-500 mt-1">Không cần que Type 5 — chỉ 1 nhịp AI đọc toàn bộ</p>
           </div>
-          <img id="bd-img-preview" class="hidden max-h-[380px] max-w-full w-auto h-auto rounded-lg object-contain" alt="Ảnh minh chứng">
+          <img id="bd-img-preview" class="hidden max-h-[340px] max-w-full w-auto h-auto rounded-lg object-contain" alt="Ảnh minh chứng">
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
-          <button onclick="openCameraModal()" class="py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition">
+          <button type="button" onclick="openCameraModal()" class="py-2.5 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition">
             <i data-lucide="camera" class="w-4 h-4"></i> Mở Camera
           </button>
           <label class="py-2.5 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
@@ -97,31 +111,60 @@
           </label>
         </div>
 
-        <button id="btn-ai-scan" onclick="runGeminiVision()" disabled class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition">
-          <i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI TỰ ĐỘNG (Đọc 3 Test + LOT/EXP + Giấy In)
+        <!-- Ảnh giấy in nhiệt tách riêng (tùy chọn cho nét trên PDF) + Khoanh offline -->
+        <div class="grid grid-cols-2 gap-2">
+          <label class="py-2 bg-slate-900 hover:bg-slate-700/80 border border-slate-700 text-slate-300 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
+            <i data-lucide="receipt" class="w-3.5 h-3.5 text-amber-400"></i> + Ảnh giấy in riêng
+            <input type="file" id="bd-thermal-file" accept="image/*" class="hidden" onchange="handleThermalUpload(this)">
+          </label>
+          <button type="button" id="btn-manual-crop" onclick="openCropModal()" disabled class="py-2 bg-slate-900 hover:bg-slate-700/80 disabled:opacity-40 border border-slate-700 text-sky-300 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="scan" class="w-3.5 h-3.5"></i> So màu Offline
+          </button>
+        </div>
+        <div id="thermal-chip" class="hidden flex items-center justify-between bg-amber-500/10 border border-amber-500/30 rounded-lg px-2.5 py-1.5 text-[10px] text-amber-200">
+          <span>✓ Đã đính kèm ảnh cận cảnh giấy in nhiệt (ưu tiên đọc AI & chèn lên A4)</span>
+          <button type="button" onclick="clearThermalImage()" class="text-rose-300 hover:text-rose-200 font-bold ml-2">Xóa</button>
+        </div>
+
+        <button type="button" id="btn-ai-scan" onclick="runGeminiVision()" disabled class="w-full py-2.5 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI 1 NHỊP (Bowie-Dick + LOT/EXP + Giấy In Belimed)
         </button>
 
         <div id="ai-summary" class="hidden bg-slate-900/90 border border-sky-500/40 rounded-xl p-3 text-[11px] text-sky-200 space-y-2 break-words"></div>
+
+        <!-- CARD KIỂM TRA ĐỘ ĐỒNG ĐỀU MÀU OFFLINE -->
+        <div id="uniformity-card" class="hidden bg-slate-900/90 border border-slate-700 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="contrast" class="w-3.5 h-3.5 text-teal-400"></i> Kiểm tra độ đồng đều màu (Offline)
+            </span>
+            <span id="uniformity-badge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-slate-800 text-slate-300">---</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <canvas id="uniformity-preview" width="120" height="84" class="rounded border border-slate-600 bg-black shrink-0"></canvas>
+            <div class="text-[10px] text-slate-300 space-y-1">
+              <div id="uniformity-stats" class="font-mono text-sky-200"></div>
+              <div id="uniformity-note" class="text-slate-400 leading-snug"></div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- 2. THÔNG TIN HỒ SƠ -->
+      <!-- 2. THÔNG TIN HỒ SƠ & THÔNG SỐ BELIMED MST-V -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
-            <i data-lucide="clipboard-list" class="w-4 h-4"></i> 2. Thông Tin Hồ Sơ
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i> 2. Hồ Sơ & Chu Trình Belimed
           </h2>
-          <span id="exp-warning" class="hidden text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full animate-pulse">
-            ⚠ GÓI TEST HẾT HẠN!
-          </span>
+          <span id="exp-warning" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
         </div>
 
-        <!-- Chọn nhanh Lò hấp 1 chạm -->
         <div>
           <label class="block text-[11px] text-slate-400 mb-1.5">Chọn nhanh máy hấp:</label>
           <div class="grid grid-cols-3 gap-2 text-xs">
-            <button type="button" onclick="quickMachine('Belimed 6-6-6 VS2 (Lò 1)')" class="py-1.5 bg-slate-900 hover:bg-teal-900/50 border border-slate-700 hover:border-teal-500 text-slate-200 rounded-lg font-semibold transition">Lò 1</button>
-            <button type="button" onclick="quickMachine('Belimed 6-6-6 VS2 (Lò 2)')" class="py-1.5 bg-slate-900 hover:bg-teal-900/50 border border-slate-700 hover:border-teal-500 text-slate-200 rounded-lg font-semibold transition">Lò 2</button>
-            <button type="button" onclick="quickMachine('Belimed 6-6-6 VS2 (Lò 3)')" class="py-1.5 bg-slate-900 hover:bg-teal-900/50 border border-slate-700 hover:border-teal-500 text-slate-200 rounded-lg font-semibold transition">Lò 3</button>
+            <button type="button" onclick="quickMachine('Belimed MST-V 6-6-6 VS2 (Lò 1)')" class="py-1.5 bg-slate-900 hover:bg-teal-900/50 border border-slate-700 hover:border-teal-500 text-slate-200 rounded-lg font-semibold transition">Lò 1</button>
+            <button type="button" onclick="quickMachine('Belimed MST-V 6-6-6 VS2 (Lò 2)')" class="py-1.5 bg-slate-900 hover:bg-teal-900/50 border border-slate-700 hover:border-teal-500 text-slate-200 rounded-lg font-semibold transition">Lò 2</button>
+            <button type="button" onclick="quickMachine('Belimed MST-V 6-6-6 VS2 (Lò 3)')" class="py-1.5 bg-slate-900 hover:bg-teal-900/50 border border-slate-700 hover:border-teal-500 text-slate-200 rounded-lg font-semibold transition">Lò 3</button>
           </div>
         </div>
 
@@ -132,7 +175,7 @@
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Số Mẻ Hấp (Cycle No.)</label>
-            <input type="text" id="bd-me" placeholder="VD: 004449" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-amber-300 font-bold outline-none focus:border-teal-500 font-mono">
+            <input type="text" id="bd-me" placeholder="VD: 004248" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-amber-300 font-bold outline-none focus:border-teal-500 font-mono">
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Ngày thực hiện</label>
@@ -152,23 +195,59 @@
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Bệnh viện (Tự nhớ)</label>
-            <input type="text" id="bd-bv" placeholder="BV Phương Nam" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-teal-500">
+            <input type="text" id="bd-bv" placeholder="Bệnh viện Phương Nam" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-teal-500">
           </div>
           <div>
             <label class="block text-slate-400 mb-1">Khoa / Đơn vị (Tự nhớ)</label>
-            <input type="text" id="bd-khoa" placeholder="Khoa KSNK - CSSD" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-teal-500">
+            <input type="text" id="bd-khoa" placeholder="Khoa KSNK — Đơn vị CSSD" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white outline-none focus:border-teal-500">
           </div>
 
-          <!-- Đánh giá 3 chỉ thị -->
-          <div class="col-span-2 pt-1 flex items-center justify-between">
-            <span class="text-slate-300 font-bold">Đánh giá 3 chỉ thị:</span>
+          <!-- Thông số kỹ thuật từ giấy in nhiệt Belimed MST-V -->
+          <div class="col-span-2 pt-2 border-t border-slate-700/80">
+            <span class="text-[11px] font-bold text-amber-300 uppercase tracking-wide">Đối chiếu giấy in nhiệt Belimed MST-V</span>
+          </div>
+          <div class="col-span-2">
+            <label class="block text-slate-400 mb-1">Chương trình chạy (Program)</label>
+            <input type="text" id="bd-prog" list="belimed-programs" placeholder="VD: 5 - Bowie-Dick test (134°C / 3.5 phút)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-100 outline-none focus:border-teal-500">
+            <datalist id="belimed-programs">
+              <option value="5 - Bowie-Dick test (134°C / 3.5 phút)"></option>
+              <option value="12 - Int. Bowie-Dick test (134°C / 3.5 phút)"></option>
+              <option value="4 - Warm up & leak test (134°C / 5 phút)"></option>
+              <option value="6 - Leak test (≤ 1.3 mbar/min)"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Nhiệt độ giữ (°C)</label>
+            <input type="text" id="bd-temp" placeholder="VD: 134.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white font-mono outline-none focus:border-teal-500">
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Thời gian giữ (phút)</label>
+            <input type="text" id="bd-hold" placeholder="VD: 3.5" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white font-mono outline-none focus:border-teal-500">
+          </div>
+          <div class="col-span-2">
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-slate-400">Leak Test — Tốc độ rò rỉ (tùy chọn, chuẩn ≤ 1.3 mbar/min)</label>
+              <span id="leak-warning" class="hidden text-[10px] font-bold text-rose-400">⚠ VƯỢT NGƯỠNG!</span>
+            </div>
+            <input type="number" step="0.01" id="bd-leak" placeholder="VD: 0.45 (để trống nếu không chạy leak test)" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-white font-mono outline-none focus:border-teal-500">
+          </div>
+          <div class="col-span-2">
+            <label class="flex items-center gap-2.5 bg-slate-900/90 border border-slate-700 rounded-xl p-2.5 cursor-pointer select-none">
+              <input type="checkbox" id="bd-warmup" class="w-4 h-4 accent-teal-500 rounded">
+              <span class="text-xs font-semibold text-slate-200">Đã chạy chu trình làm nóng lò (<strong class="text-teal-300">Warm-up</strong>) trước khi đặt gói Bowie-Dick</span>
+            </label>
+          </div>
+
+          <!-- Đánh giá 3 tiêu chí Type 2 -->
+          <div class="col-span-2 pt-2 border-t border-slate-700/80 flex items-center justify-between">
+            <span class="text-slate-200 font-bold">Đánh giá 3 tiêu chí:</span>
             <button type="button" onclick="quickAllPass()" class="text-[11px] bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 px-2.5 py-1 rounded-lg font-bold transition">
-              ✓ Tất cả 3 chỉ thị ĐẠT
+              ✓ Tất cả ĐẠT (1 chạm)
             </button>
           </div>
 
           <div>
-            <label class="block text-slate-400 mb-1">1. Tờ Bowie-Dick</label>
+            <label class="block text-slate-400 mb-1">1. Tờ Bowie-Dick (Type 2)</label>
             <select id="bd-kq-t2" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500">
               <option value="PENDING">-- Chờ đánh giá --</option>
               <option value="ĐẠT (PASS)">✓ ĐẠT (PASS)</option>
@@ -184,11 +263,11 @@
             </select>
           </div>
           <div class="col-span-2">
-            <label class="block text-amber-300 font-semibold mb-1">3. Chỉ thị tích hợp (Type 5) — AI tự zoom 3x bấc giấy (KTV đối chiếu)</label>
-            <select id="bd-kq-t5" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500 transition">
+            <label class="block text-amber-300 font-semibold mb-1">3. Giấy in nhiệt Belimed MST-V (đúng chu trình Bowie-Dick)</label>
+            <select id="bd-kq-print" onchange="autoCalcOverall()" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-slate-200 font-bold outline-none focus:border-teal-500">
               <option value="PENDING">-- Chờ đánh giá --</option>
-              <option value="ĐẠT (ACCEPT)">✓ ĐẠT (ACCEPT)</option>
-              <option value="KHÔNG ĐẠT (REJECT)">✕ KHÔNG ĐẠT (REJECT)</option>
+              <option value="ĐẠT (Đúng chu trình)">✓ ĐẠT (Đúng chu trình)</option>
+              <option value="KHÔNG ĐẠT (Sai thông số)">✕ KHÔNG ĐẠT (Sai thông số / Leak > 1.3)</option>
             </select>
           </div>
 
@@ -206,7 +285,54 @@
         </div>
       </div>
 
-      <!-- 3. KÝ DUYỆT TRỰC TUYẾN (TỰ NHỚ CHỮ KÝ TRÊN MÁY) -->
+      <!-- 2B. KHUNG RCA / CAPA (TỰ ĐỘNG BẬT KHI KHÔNG ĐẠT) -->
+      <div id="capa-panel" class="hidden bg-rose-950/40 border border-rose-500/50 rounded-2xl p-5 space-y-3.5 text-xs">
+        <h2 class="text-xs font-bold text-rose-300 uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="alert-triangle" class="w-4 h-4"></i> Xử Lý Sự Cố & CAPA (Bắt buộc khi FAIL)
+        </h2>
+        <div class="space-y-2 text-slate-200">
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" id="capa-chk-retest" class="mt-0.5 accent-rose-500" onchange="syncForm()">
+            <span>1. Đã chạy lặp lại ngay bằng <strong>1 gói Bowie-Dick mới nguyên</strong> (loại trừ lỗi gói test hỏng).</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" id="capa-chk-stop" class="mt-0.5 accent-rose-500" onchange="syncForm()">
+            <span>2. Đã <strong>tạm dừng sử dụng lò</strong> và treo biển cảnh báo (nếu lần 2 vẫn KHÔNG ĐẠT).</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" id="capa-chk-quarantine" class="mt-0.5 accent-rose-500" onchange="syncForm()">
+            <span>3. Đã rà soát / cách ly các mẻ hấp kể từ lần đạt gần nhất (nếu có).</span>
+          </label>
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" id="capa-chk-eng" class="mt-0.5 accent-rose-500" onchange="syncForm()">
+            <span>4. Đã báo Kỹ sư/Bảo trì kiểm tra gioăng cửa, bơm chân không, bẫy hơi & nguồn hơi.</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-rose-200/80 mb-1">Kết quả lặp lại lần 2</label>
+            <select id="capa-retest-kq" onchange="syncForm()" class="w-full bg-slate-900 border border-rose-500/40 rounded-xl p-2 text-slate-100 font-bold outline-none">
+              <option value="Chưa lặp lại">Chưa lặp lại</option>
+              <option value="Lần 2 ĐẠT (Lỗi gói test)">Lần 2 ĐẠT (Lỗi gói test)</option>
+              <option value="Lần 2 KHÔNG ĐẠT (Khóa lò)">Lần 2 KHÔNG ĐẠT (Khóa lò)</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <label class="w-full py-2 bg-rose-900/60 hover:bg-rose-800/70 border border-rose-500/50 text-rose-100 rounded-xl font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Ảnh test lần 2
+              <input type="file" id="capa-file" accept="image/*" class="hidden" onchange="handleCapaUpload(this)">
+            </label>
+          </div>
+        </div>
+        <img id="capa-retest-preview" class="hidden max-h-28 rounded-lg border border-rose-400/50 object-contain" alt="Ảnh lần 2">
+        <div>
+          <label class="block text-rose-200/80 mb-1">Ghi chú nguyên nhân / hành động khắc phục</label>
+          <textarea id="capa-note" rows="2" oninput="syncForm()" placeholder="VD: Gioăng cửa xì nhẹ, đã tạo phiếu báo bảo trì lúc 07:40..." class="w-full bg-slate-900 border border-rose-500/40 rounded-xl p-2 text-white outline-none"></textarea>
+        </div>
+      </div>
+
+      <!-- 3. KÝ DUYỆT TRỰC TUYẾN -->
       <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 space-y-4">
         <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
           <i data-lucide="pen-tool" class="w-4 h-4"></i> 3. Ký Duyệt (Tự Lưu Chữ Ký)
@@ -246,21 +372,21 @@
       </div>
 
       <div class="preview-scaler w-full flex justify-center">
-        <div id="certificate-container" class="p-8 shadow-2xl flex flex-col text-xs">
+        <div id="certificate-container" class="p-7 shadow-2xl flex flex-col text-xs">
 
           <!-- Header Biểu Mẫu -->
-          <div class="flex justify-between items-start border-b-2 border-slate-800 pb-3.5 mb-4">
+          <div class="flex justify-between items-start border-b-2 border-slate-800 pb-3 mb-3">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 bg-teal-700 text-white font-black text-sm flex items-center justify-center rounded-lg tracking-tight">CSSD</div>
               <div>
                 <div id="pr-bv" class="font-extrabold text-sm uppercase text-slate-900">BỆNH VIỆN PHƯƠNG NAM</div>
-                <div id="pr-khoa" class="text-xs text-slate-600 font-medium mt-0.5">Khoa Kiểm Soát Nhiễm Khuẩn — CSSD</div>
+                <div id="pr-khoa" class="text-xs text-slate-600 font-medium mt-0.5">Khoa Kiểm Soát Nhiễm Khuẩn — Đơn vị CSSD</div>
               </div>
             </div>
             <div class="flex items-start gap-3 text-right">
               <div class="text-[10px] space-y-0.5 text-slate-700">
                 <p class="font-bold text-xs text-slate-900">MÃ BIỂU MẪU: BM-CSSD-BD01</p>
-                <p>ISO 11140-5 (Type 2) & ISO 11140-1 (Type 5)</p>
+                <p>ISO 11140-4 / 11140-5 (Type 2) • EN 285</p>
                 <p>Lập phiếu: <span id="pr-ngaylap" class="font-mono font-semibold">--/--/---- --:--</span></p>
               </div>
               <canvas id="pr-qr" class="w-14 h-14 border border-slate-200 p-0.5 rounded"></canvas>
@@ -268,68 +394,100 @@
           </div>
 
           <!-- Tiêu Đề Chính -->
-          <div class="text-center mb-4">
-            <h1 class="font-extrabold text-lg uppercase tracking-wide text-slate-900">PHIẾU KIỂM TRA CHẤT LƯỢNG LÒ TIỆT KHUẨN HƠI NƯỚC</h1>
-            <p class="text-[11px] font-semibold text-slate-500 mt-0.5">(BOWIE-DICK TYPE 2, EXTERNAL INDICATOR & TYPE 5 REPORT)</p>
+          <div class="text-center mb-3">
+            <h1 class="font-extrabold text-base uppercase tracking-wide text-slate-900">PHIẾU KIỂM TRA CHẤT LƯỢNG LÒ TIỆT KHUẨN HƠI NƯỚC ĐẦU NGÀY</h1>
+            <p class="text-[10px] font-semibold text-slate-500 mt-0.5">(BOWIE-DICK TEST TYPE 2, EXTERNAL INDICATOR & BELIMED MST-V PRINTOUT REPORT)</p>
           </div>
 
           <!-- Bảng Thông Số -->
-          <table class="w-full text-xs text-center border-collapse border border-slate-300 mb-4">
+          <table class="w-full text-[11px] text-center border-collapse border border-slate-300 mb-3">
             <tr class="bg-slate-100 font-bold text-slate-700">
-              <td class="border border-slate-300 p-2 w-1/4">Thiết bị hấp</td>
-              <td class="border border-slate-300 p-2 w-1/4">Số mẻ (Cycle)</td>
-              <td class="border border-slate-300 p-2 w-1/4">Ngày - Giờ test</td>
-              <td class="border border-slate-300 p-2 w-1/4">Số Lô / Hạn dùng</td>
+              <td class="border border-slate-300 p-1.5 w-1/4">Thiết bị hấp</td>
+              <td class="border border-slate-300 p-1.5 w-1/4">Số mẻ (Cycle)</td>
+              <td class="border border-slate-300 p-1.5 w-1/4">Ngày - Giờ test</td>
+              <td class="border border-slate-300 p-1.5 w-1/4">Số Lô / Hạn dùng</td>
             </tr>
             <tr>
-              <td class="border border-slate-300 p-2 font-bold text-slate-900" id="pr-may">---</td>
-              <td class="border border-slate-300 p-2 font-mono font-bold text-slate-900" id="pr-me">---</td>
-              <td class="border border-slate-300 p-2 font-semibold text-slate-800" id="pr-thoigian">---</td>
-              <td class="border border-slate-300 p-2 font-mono text-[11px]" id="pr-lot-exp">---</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-slate-900" id="pr-may">---</td>
+              <td class="border border-slate-300 p-1.5 font-mono font-bold text-slate-900" id="pr-me">---</td>
+              <td class="border border-slate-300 p-1.5 font-semibold text-slate-800" id="pr-thoigian">---</td>
+              <td class="border border-slate-300 p-1.5 font-mono text-[10px]" id="pr-lot-exp">---</td>
+            </tr>
+            <tr class="bg-slate-50 text-[10px] text-slate-700">
+              <td class="border border-slate-300 p-1.5 text-left" colspan="2">
+                <strong>Chương trình:</strong> <span id="pr-prog-info">---</span>
+              </td>
+              <td class="border border-slate-300 p-1.5">
+                <strong>Warm-up:</strong> <span id="pr-warmup-info" class="font-bold text-rose-600">Chưa tick</span>
+              </td>
+              <td class="border border-slate-300 p-1.5">
+                <strong>Leak Test:</strong> <span id="pr-leak-info" class="font-mono">Không chạy</span>
+              </td>
             </tr>
             <tr class="bg-slate-100 font-bold text-slate-700">
-              <td class="border border-slate-300 p-2">Tờ Bowie-Dick (Type 2)</td>
-              <td class="border border-slate-300 p-2">Chấm ngoài vỏ gói</td>
-              <td class="border border-slate-300 p-2">Chỉ thị Type 5</td>
-              <td class="border border-slate-300 p-2">Kết luận chung</td>
+              <td class="border border-slate-300 p-1.5">Tờ Bowie-Dick (Type 2)</td>
+              <td class="border border-slate-300 p-1.5">Chấm ngoài vỏ gói</td>
+              <td class="border border-slate-300 p-1.5">Giấy in Belimed MST-V</td>
+              <td class="border border-slate-300 p-1.5">Kết luận chung</td>
             </tr>
             <tr>
-              <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-t2">Chờ đánh giá</td>
-              <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-dot">Chờ đánh giá</td>
-              <td class="border border-slate-300 p-2 font-bold text-slate-400" id="pr-kq-t5">Chờ đánh giá</td>
-              <td class="border border-slate-300 p-2">
-                <span id="pr-kq-badge" class="inline-block bg-slate-100 text-slate-500 border border-slate-300 font-bold px-2.5 py-0.5 rounded text-[11px]">CHỜ ĐÁNH GIÁ</span>
+              <td class="border border-slate-300 p-1.5 font-bold text-slate-400" id="pr-kq-t2">Chờ đánh giá</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-slate-400" id="pr-kq-dot">Chờ đánh giá</td>
+              <td class="border border-slate-300 p-1.5 font-bold text-slate-400" id="pr-kq-print">Chờ đánh giá</td>
+              <td class="border border-slate-300 p-1.5">
+                <span id="pr-kq-badge" class="inline-block bg-slate-100 text-slate-500 border border-slate-300 font-bold px-2.5 py-0.5 rounded text-[10px]">CHỜ ĐÁNH GIÁ</span>
               </td>
             </tr>
           </table>
 
-          <!-- Khung Hình Ảnh Minh Chứng (Phóng lớn tối đa để đọc rõ giấy in nhiệt) -->
-          <div class="border border-slate-300 rounded-lg flex-1 flex flex-col mb-4 overflow-hidden">
-            <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 px-3 py-1.5 bg-slate-50 border-b border-slate-300 uppercase">
-              <span>Ảnh tổ hợp minh chứng thực tế</span>
+          <!-- Khung Hình Ảnh Minh Chứng -->
+          <div class="border border-slate-300 rounded-lg flex-1 flex flex-col mb-3 overflow-hidden">
+            <div class="flex justify-between items-center text-[10px] font-bold text-slate-600 px-3 py-1 bg-slate-50 border-b border-slate-300 uppercase">
+              <span>Ảnh minh chứng thực tế</span>
               <span id="pr-verify-mode" class="font-mono text-teal-700">Xác nhận trực quan KTV</span>
             </div>
-            <div class="flex-1 flex items-center justify-center p-2 bg-slate-50/40 min-h-[380px]">
-              <p id="pr-img-placeholder" class="text-slate-400 text-xs italic">Hình ảnh kiểm định sẽ xuất hiện tại đây</p>
-              <img id="pr-img" class="hidden max-h-[460px] max-w-full object-contain rounded" alt="Minh chứng">
+            <div class="flex-1 flex items-center justify-center gap-2 p-2 bg-slate-50/40 min-h-[300px]">
+              <div id="pr-img-wrap" class="flex-1 flex items-center justify-center h-full">
+                <p id="pr-img-placeholder" class="text-slate-400 text-xs italic">Hình ảnh kiểm định sẽ xuất hiện tại đây</p>
+                <img id="pr-img" class="hidden max-h-[470px] max-w-full object-contain rounded" alt="Minh chứng chính">
+              </div>
+              <div id="pr-thermal-wrap" class="hidden w-[38%] flex flex-col items-center border-l border-dashed border-slate-300 pl-2">
+                <span class="text-[9px] font-bold text-slate-500 uppercase mb-1">Giấy in nhiệt cận cảnh</span>
+                <img id="pr-thermal-img" class="max-h-[450px] max-w-full object-contain rounded" alt="Giấy in nhiệt">
+              </div>
+            </div>
+          </div>
+
+          <!-- Khung CAPA trên PDF (chỉ hiện khi KHÔNG ĐẠT) -->
+          <div id="pr-capa-box" class="hidden border border-rose-400 bg-rose-50 rounded-lg p-2.5 mb-3 text-[10px] text-rose-950">
+            <div class="flex justify-between items-center border-b border-rose-200 pb-1 mb-1">
+              <strong class="uppercase text-rose-800">BIÊN BẢN XỬ LÝ SỰ CỐ / CAPA</strong>
+              <span id="pr-capa-retest-text" class="font-bold text-rose-700"></span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <div class="flex-1 space-y-1">
+                <div id="pr-capa-actions"></div>
+                <div id="pr-capa-note" class="italic text-slate-700"></div>
+              </div>
+              <img id="pr-capa-img" class="hidden max-h-24 rounded border border-rose-300 object-contain shrink-0" alt="Ảnh test lần 2">
             </div>
           </div>
 
           <!-- Khu Vực Chữ Ký -->
-          <div class="grid grid-cols-2 text-center text-xs mb-3 pt-1">
+          <div class="grid grid-cols-2 text-center text-xs mb-2 pt-1">
             <div>
               <p class="font-bold text-slate-800">KỸ THUẬT VIÊN VẬN HÀNH</p>
-              <p class="text-[10px] italic text-slate-500 mb-1.5">(Ký và ghi rõ họ tên)</p>
-              <div class="h-16 flex items-center justify-center">
-                <img id="pr-sign-ktv" class="hidden max-h-16 object-contain" alt="KTV Sign">
+              <p class="text-[10px] italic text-slate-500 mb-1">(Ký và ghi rõ họ tên)</p>
+              <div class="h-14 flex items-center justify-center">
+                <img id="pr-sign-ktv" class="hidden max-h-14 object-contain" alt="KTV Sign">
               </div>
               <p class="border-t border-dotted border-slate-400 mx-14 pt-1 font-bold text-slate-900 mt-1" id="pr-ten-ktv">....................................</p>
             </div>
             <div>
               <p class="font-bold text-slate-800">ĐIỀU DƯỠNG TRƯỞNG / KSNK DUYỆT</p>
-              <p class="text-[10px] italic text-slate-500 mb-1.5">(Ký và xác nhận chất lượng)</p>
-              <div class="h-16 flex items-center justify-center">
-                <img id="pr-sign-ql" class="hidden max-h-16 object-contain" alt="QL Sign">
+              <p class="text-[10px] italic text-slate-500 mb-1">(Ký và xác nhận chất lượng)</p>
+              <div class="h-14 flex items-center justify-center">
+                <img id="pr-sign-ql" class="hidden max-h-14 object-contain" alt="QL Sign">
               </div>
               <p class="border-t border-dotted border-slate-400 mx-14 pt-1 font-bold text-slate-900 mt-1" id="pr-ten-ql">....................................</p>
             </div>
@@ -338,30 +496,136 @@
           <!-- Footer Chứng Nhận -->
           <div class="mt-auto flex justify-between items-center text-[9px] text-slate-400 pt-2 border-t border-slate-200">
             <span>Hệ thống số hóa hồ sơ kiểm định CSSD • Powered by hungpt</span>
-            <span>Bản lưu trữ điện tử chuẩn ISO 11140</span>
+            <span>Bản lưu trữ điện tử chuẩn ISO 11140-4/5</span>
           </div>
         </div>
       </div>
 
-      <button onclick="exportPDF()" class="mt-6 w-full max-w-[210mm] bg-teal-600 hover:bg-teal-500 text-white py-3.5 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition shadow-lg">
-        <i data-lucide="download" class="w-5 h-5"></i> XUẤT FILE PDF CHỨNG NHẬN (A4)
-      </button>
+      <div class="mt-6 w-full max-w-[210mm] grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button type="button" onclick="saveCurrentLog()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition">
+          <i data-lucide="save" class="w-4 h-4"></i> LƯU VÀO NHẬT KÝ
+        </button>
+        <button type="button" onclick="exportPDF()" class="bg-teal-600 hover:bg-teal-500 text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition shadow-lg">
+          <i data-lucide="download" class="w-4 h-4"></i> XUẤT PDF CHỨNG NHẬN (A4)
+        </button>
+      </div>
     </div>
 
   </main>
 
+  <!-- ==================== TAB 2: NHẬT KÝ & THỐNG KÊ ==================== -->
+  <section id="tab-panel-logs" class="hidden max-w-7xl mx-auto px-4 pt-6 space-y-5">
+    <div id="log-lot-alert" class="hidden rounded-2xl p-3.5 text-xs font-semibold flex items-center gap-2"></div>
+
+    <!-- KPI CARDS -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+      <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4">
+        <div class="text-[11px] text-slate-400 font-semibold">Tổng số phiếu</div>
+        <div id="stat-total" class="text-2xl font-extrabold text-white mt-1 mono-font">0</div>
+      </div>
+      <div class="bg-slate-800/80 border border-emerald-500/30 rounded-2xl p-4">
+        <div class="text-[11px] text-emerald-300 font-semibold">Số phiếu ĐẠT</div>
+        <div id="stat-pass" class="text-2xl font-extrabold text-emerald-400 mt-1 mono-font">0</div>
+      </div>
+      <div class="bg-slate-800/80 border border-rose-500/30 rounded-2xl p-4">
+        <div class="text-[11px] text-rose-300 font-semibold">Số phiếu KHÔNG ĐẠT</div>
+        <div id="stat-fail" class="text-2xl font-extrabold text-rose-400 mt-1 mono-font">0</div>
+      </div>
+      <div class="bg-slate-800/80 border border-sky-500/30 rounded-2xl p-4">
+        <div class="text-[11px] text-sky-300 font-semibold">Tỷ lệ đạt chuẩn</div>
+        <div id="stat-rate" class="text-2xl font-extrabold text-sky-400 mt-1 mono-font">--%</div>
+      </div>
+    </div>
+
+    <!-- BIỂU ĐỒ THEO TỪNG LÒ -->
+    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Tỷ lệ Đạt / Không đạt theo từng lò hấp
+        </h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="log-sync-status" class="text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700">Lưu cục bộ</span>
+          <button type="button" onclick="syncLogsFromSheets()" class="px-3 py-1.5 bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Tải từ Sheets
+          </button>
+          <button type="button" onclick="exportLogsCSV()" class="px-3 py-1.5 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 rounded-lg text-[11px] font-bold flex items-center gap-1 transition">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Xuất CSV
+          </button>
+        </div>
+      </div>
+      <div class="h-56 w-full">
+        <canvas id="chart-sterilizers"></canvas>
+      </div>
+    </div>
+
+    <!-- BẢNG LỊCH SỬ -->
+    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <h2 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4"></i> Lịch sử kiểm định Bowie-Dick
+        </h2>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="log-filter-may" onchange="renderLogsView()" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 outline-none">
+            <option value="">Tất cả lò hấp</option>
+            <option value="Lò 1">Lò 1</option>
+            <option value="Lò 2">Lò 2</option>
+            <option value="Lò 3">Lò 3</option>
+          </select>
+          <input type="text" id="log-search" oninput="renderLogsView()" placeholder="Tìm mẻ, LOT, KTV..." class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-200 outline-none focus:border-teal-500 w-44">
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="text-[11px] text-slate-400 border-b border-slate-700 uppercase">
+              <th class="py-2 pr-3">Ngày / Giờ</th>
+              <th class="py-2 pr-3">Lò hấp</th>
+              <th class="py-2 pr-3">Số mẻ</th>
+              <th class="py-2 pr-3">LOT / EXP</th>
+              <th class="py-2 pr-3">Thông số</th>
+              <th class="py-2 pr-3">Warm-up</th>
+              <th class="py-2 pr-3">Kết quả</th>
+              <th class="py-2 pr-3">KTV</th>
+              <th class="py-2 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="log-tbody" class="divide-y divide-slate-700/60 text-slate-200"></tbody>
+        </table>
+        <p id="log-empty" class="text-center text-xs text-slate-500 py-8 italic">Chưa có phiếu kiểm định nào được lưu. Hãy hoàn thành phiếu ở tab Kiểm định và bấm "Lưu vào nhật ký".</p>
+      </div>
+    </div>
+
+    <div class="text-center text-[10px] text-slate-500 pt-2">Hệ thống số hóa hồ sơ kiểm định CSSD • Powered by hungpt</div>
+  </section>
+
   <!-- MODAL CAMERA TRỰC TIẾP -->
   <div id="camera-modal" class="fixed inset-0 z-50 bg-black/95 hidden flex-col items-center justify-between p-4">
     <div class="w-full max-w-md flex justify-between items-center text-white">
-      <span class="text-sm font-bold flex items-center gap-2"><i data-lucide="camera" class="w-4 h-4 text-teal-400"></i> Chụp ảnh tổ hợp 4 vùng</span>
-      <button onclick="closeCameraModal()" class="p-2 bg-slate-800 rounded-full hover:bg-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      <span class="text-sm font-bold flex items-center gap-2"><i data-lucide="camera" class="w-4 h-4 text-teal-400"></i> Chụp ảnh tổ hợp Bowie-Dick</span>
+      <button type="button" onclick="closeCameraModal()" class="p-2 bg-slate-800 rounded-full hover:bg-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
     </div>
     <div class="relative w-full max-w-md aspect-[3/4] bg-black rounded-2xl overflow-hidden border border-slate-700 my-2">
       <video id="camera-video" autoplay playsinline class="w-full h-full object-cover"></video>
     </div>
-    <button onclick="capturePhoto()" class="w-full max-w-md py-3.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2">
+    <button type="button" onclick="capturePhoto()" class="w-full max-w-md py-3.5 bg-teal-600 hover:bg-teal-500 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2">
       <i data-lucide="aperture" class="w-5 h-5"></i> CHỤP ẢNH NGAY
     </button>
+  </div>
+
+  <!-- MODAL KHOANH TAY VÙNG TỜ BOWIE-DICK (KIỂM TRA ĐỘ ĐỒNG ĐỀU OFFLINE) -->
+  <div id="crop-modal" class="fixed inset-0 z-50 bg-black/95 hidden flex-col items-center justify-center p-4 gap-3">
+    <div class="w-full max-w-lg flex justify-between items-center text-white">
+      <span class="text-xs sm:text-sm font-bold flex items-center gap-2">
+        <i data-lucide="scan" class="w-4 h-4 text-sky-400"></i> Kéo khoanh khung vùng mực tờ Bowie-Dick
+      </span>
+      <button type="button" onclick="closeCropModal()" class="p-1.5 bg-slate-800 rounded-full hover:bg-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+    <canvas id="crop-canvas" class="max-w-full max-h-[68vh] rounded-xl border border-slate-600 cursor-crosshair"></canvas>
+    <div class="w-full max-w-lg flex gap-2.5">
+      <button type="button" onclick="closeCropModal()" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-bold">Hủy</button>
+      <button type="button" onclick="confirmManualCrop()" class="flex-1 py-2.5 bg-sky-600 hover:bg-sky-500 text-white rounded-xl text-xs font-bold">Phân tích độ đồng đều</button>
+    </div>
   </div>
 
   <canvas id="capture-canvas" class="hidden"></canvas>
@@ -370,19 +634,27 @@
     lucide.createIcons();
 
     // ==========================================
-    // CẤU HÌNH GOOGLE APPS SCRIPT PROXY
+    // CẤU HÌNH CHUNG
     // ==========================================
     const WORKER_URL = 'https://script.google.com/macros/s/AKfycbzGHkEBM594KTUZ8Q_J54O0L1U9cqn0w_fxLpCAOZCerPQ24ee-YJfYkGADpRhFjIHb/exec';
+    const STORAGE_LOGS_KEY = 'cssd_bd_history_v1';
+    const PERSIST_FIELDS = ['bd-bv', 'bd-khoa', 'bd-may', 'bd-lot', 'bd-exp', 'bd-ten-ktv', 'bd-ten-ql'];
 
     let cameraStream = null;
     let currentImageBase64 = null;
+    let thermalImageBase64 = null;
     let originalImageObj = null;
     let lastAiErrorText = '';
+    let sterilizerChart = null;
     const signPads = {};
-    const PERSIST_FIELDS = ['bd-bv', 'bd-khoa', 'bd-may', 'bd-lot', 'bd-exp', 'bd-ten-ktv', 'bd-ten-ql'];
+
+    // Crop modal state
+    let cropDragStart = null;
+    let cropBoxCanvas = null;
+    let cropDrawScale = { w: 1, h: 1 };
 
     // ==========================================
-    // TIỆN ÍCH AN TOÀN, CHẨN ĐOÁN & HIỂN THỊ META
+    // TIỆN ÍCH AN TOÀN
     // ==========================================
     function escapeHtml(str) {
       return String(str ?? '')
@@ -393,6 +665,13 @@
         .replace(/'/g, '&#39;');
     }
 
+    function formatDateVN(isoDate) {
+      if (!isoDate) return '---';
+      const parts = String(isoDate).split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
     function formatAiMeta(obj) {
       if (!obj || (!obj.model_used && typeof obj.elapsed_ms !== 'number')) return '';
       const parts = [];
@@ -401,6 +680,45 @@
       return ` <span class="text-[10px] text-slate-400 font-mono">(${parts.join(' • ')})</span>`;
     }
 
+    function resizeImageToDataUrl(img, maxDim, quality) {
+      let w = img.width, h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+        else { w = Math.round(w * maxDim / h); h = maxDim; }
+      }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      return c.toDataURL('image/jpeg', quality);
+    }
+
+    // ==========================================
+    // CHUYỂN TAB
+    // ==========================================
+    function switchTab(tab) {
+      const formPanel = document.getElementById('tab-panel-form');
+      const logsPanel = document.getElementById('tab-panel-logs');
+      const btnForm = document.getElementById('tab-btn-form');
+      const btnLogs = document.getElementById('tab-btn-logs');
+
+      if (tab === 'logs') {
+        formPanel.classList.add('hidden');
+        logsPanel.classList.remove('hidden');
+        btnLogs.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white flex items-center gap-1.5 transition';
+        btnForm.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition';
+        renderLogsView();
+      } else {
+        logsPanel.classList.add('hidden');
+        formPanel.classList.remove('hidden');
+        btnForm.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 text-white flex items-center gap-1.5 transition';
+        btnLogs.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200 flex items-center gap-1.5 transition';
+      }
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // KIỂM TRA BACKEND & HIỂN THỊ LỖI
+    // ==========================================
     function renderAiError(msg) {
       lastAiErrorText = String(msg || '');
       const summary = document.getElementById('ai-summary');
@@ -419,13 +737,13 @@
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
-      copyBtn.className = 'text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold transition';
+      copyBtn.className = 'text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold';
       copyBtn.textContent = 'Copy lỗi';
       copyBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(lastAiErrorText);
           copyBtn.textContent = 'Đã copy ✓';
-          setTimeout(() => { copyBtn.textContent = 'Copy lỗi'; }, 1800);
+          setTimeout(() => { copyBtn.textContent = 'Copy lỗi'; }, 1600);
         } catch (e) {
           prompt('Copy đoạn lỗi dưới đây:', lastAiErrorText);
         }
@@ -433,7 +751,7 @@
 
       const checkBtn = document.createElement('button');
       checkBtn.type = 'button';
-      checkBtn.className = 'text-[10px] px-2.5 py-1 rounded-lg bg-sky-900/50 hover:bg-sky-800/60 text-sky-300 border border-sky-500/40 font-semibold transition';
+      checkBtn.className = 'text-[10px] px-2.5 py-1 rounded-lg bg-sky-900/50 hover:bg-sky-800/60 text-sky-300 border border-sky-500/40 font-semibold';
       checkBtn.textContent = 'Kiểm tra bản Deploy';
       checkBtn.onclick = checkBackendHealth;
 
@@ -456,31 +774,26 @@
       lucide.createIcons();
 
       try {
-        const res = await fetch(WORKER_URL + '?t=' + Date.now(), {
-          method: 'GET',
-          signal: controller.signal
-        });
+        const res = await fetch(WORKER_URL + '?t=' + Date.now(), { method: 'GET', signal: controller.signal });
         const rawText = await res.text();
         if (rawText.trim().startsWith('<')) {
-          throw new Error('Đường link /exec trả về HTML (chưa có hàm doGet ở bản Deploy hiện tại hoặc quyền Truy cập chưa chọn "Bất kỳ ai").');
+          throw new Error('Link /exec trả về HTML (chưa Deploy "Phiên bản mới" hoặc quyền chưa để "Bất kỳ ai").');
         }
         const data = JSON.parse(rawText);
         if (data && data.ok) {
           summary.textContent = '';
           const div = document.createElement('div');
           div.className = 'text-emerald-300';
-          div.textContent = `✓ Kết nối Apps Script OK — Phiên bản: ${data.version || 'không rõ'}`;
+          div.textContent = `✓ Backend OK — ${data.version || 'unknown'} • Google Sheets: ${data.sheets_enabled ? 'ĐÃ BẬT' : 'Chưa gắn SHEET_ID (chỉ lưu máy)'}`;
           summary.appendChild(div);
           summary.classList.remove('hidden');
-          badge.innerText = data.version ? 'OK • ' + data.version.split('-')[0] : 'Kết nối OK';
+          badge.innerText = data.version ? 'OK • ' + data.version.split('-')[0] : 'OK';
           badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold';
         } else {
           throw new Error((data && data.error) || 'Phản hồi kiểm tra không hợp lệ.');
         }
       } catch (err) {
-        const msg = err.name === 'AbortError'
-          ? 'Quá thời gian kiểm tra (15s). Kiểm tra lại mạng hoặc URL Apps Script.'
-          : (err.message || String(err));
+        const msg = err.name === 'AbortError' ? 'Quá thời gian kiểm tra (15s).' : (err.message || String(err));
         renderAiError('Lỗi kiểm tra Backend: ' + msg);
         badge.innerText = 'Lỗi kết nối';
         badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
@@ -505,17 +818,11 @@
         if (!res.ok) throw new Error('Lỗi kết nối máy chủ AI (' + res.status + ')');
         const rawText = await res.text();
         if (rawText.trim().startsWith('<')) {
-          throw new Error('Apps Script trả về trang HTML thay vì JSON (thường do chưa Deploy "Phiên bản mới" hoặc quyền Truy cập chưa để "Bất kỳ ai").');
+          throw new Error('Apps Script trả về trang HTML thay vì JSON (kiểm tra Deploy "Phiên bản mới").');
         }
-        try {
-          return JSON.parse(rawText);
-        } catch (parseErr) {
-          throw new Error('Phản hồi không hợp lệ từ máy chủ AI: ' + rawText.slice(0, 120));
-        }
+        return JSON.parse(rawText);
       } catch (err) {
-        if (err.name === 'AbortError') {
-          throw new Error(`Quá thời gian chờ (${Math.round(timeoutMs / 1000)}s). Vui lòng bấm quét lại.`);
-        }
+        if (err.name === 'AbortError') throw new Error(`Quá thời gian chờ (${Math.round(timeoutMs / 1000)}s).`);
         throw err;
       } finally {
         clearTimeout(timer);
@@ -523,68 +830,31 @@
     }
 
     // ==========================================
-    // 1. QUÉT AI TỰ ĐỘNG (ZOOM 3X CÓ TRẦN + TIMEOUT + FAIL-SAFE TYPE 5)
+    // 1. QUÉT AI 1 NHỊP DUY NHẤT (KHÔNG CÒN TYPE 5)
     // ==========================================
-    function cropType5FromOriginal(box) {
-      if (!originalImageObj || !Array.isArray(box) || box.length !== 4) return null;
-      const [ymin, xmin, ymax, xmax] = box.map(Number);
-      if (![ymin, xmin, ymax, xmax].every(Number.isFinite) || ymax <= ymin || xmax <= xmin) return null;
-
-      const imgW = originalImageObj.width;
-      const imgH = originalImageObj.height;
-
-      const padY = (ymax - ymin) * 0.15;
-      const padX = (xmax - xmin) * 0.15;
-      const sx = Math.max(0, Math.floor(((xmin - padX) / 1000) * imgW));
-      const sy = Math.max(0, Math.floor(((ymin - padY) / 1000) * imgH));
-      const ex = Math.min(imgW, Math.ceil(((xmax + padX) / 1000) * imgW));
-      const ey = Math.min(imgH, Math.ceil(((ymax + padY) / 1000) * imgH));
-      const sw = ex - sx;
-      const sh = ey - sy;
-      if (sw < 20 || sh < 20) return null;
-
-      // Phóng to 3x nhưng chặn cạnh tối đa 1024px để gửi nhanh + vẫn rõ dải bấc giấy
-      let targetW = sw * 3;
-      let targetH = sh * 3;
-      const maxCropDim = 1024;
-      if (targetW > maxCropDim || targetH > maxCropDim) {
-        const ratio = Math.min(maxCropDim / targetW, maxCropDim / targetH);
-        targetW = Math.round(targetW * ratio);
-        targetH = Math.round(targetH * ratio);
-      }
-
-      const c = document.createElement('canvas');
-      c.width = targetW;
-      c.height = targetH;
-      const ctx = c.getContext('2d');
-      ctx.filter = 'contrast(145%) brightness(105%) saturate(125%)';
-      ctx.drawImage(originalImageObj, sx, sy, sw, sh, 0, 0, targetW, targetH);
-
-      const dataUrl = c.toDataURL('image/jpeg', 0.88);
-      return { dataUrl, base64: dataUrl.split(',')[1] };
-    }
-
     async function runGeminiVision() {
       if (!currentImageBase64) return alert('Vui lòng chụp hoặc tải ảnh tổ hợp lên trước!');
 
       const btn = document.getElementById('btn-ai-scan');
       const badge = document.getElementById('ai-badge');
       const summary = document.getElementById('ai-summary');
-      const type5Select = document.getElementById('bd-kq-t5');
-      const tTotalStart = performance.now();
+      const t0 = performance.now();
 
       summary.classList.add('hidden');
       summary.textContent = '';
 
       btn.disabled = true;
-      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Nhịp 1/2: Đang đọc tổng thể & tìm que Type 5...';
-      badge.innerText = 'AI đang đọc...';
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Đang quét AI 1 nhịp (Bowie-Dick + Belimed)...';
+      badge.innerText = 'Đang quét...';
       badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold animate-pulse';
       lucide.createIcons();
 
       try {
-        // NHỊP 1: Đọc toàn ảnh + lấy tọa độ que Type 5 (chốt ngắt 45s)
-        const result = await fetchWithTimeout(WORKER_URL, { mode: 'full', imageBase64: currentImageBase64 }, 45000);
+        const result = await fetchWithTimeout(WORKER_URL, {
+          action: 'scan',
+          imageBase64: currentImageBase64,
+          thermalBase64: thermalImageBase64 || undefined
+        }, 45000);
         if (result.error) throw new Error(result.error);
 
         if (result.lot) document.getElementById('bd-lot').value = result.lot.toUpperCase();
@@ -592,88 +862,220 @@
         if (result.cycle_no) document.getElementById('bd-me').value = result.cycle_no;
         if (result.test_date) document.getElementById('bd-ngay').value = result.test_date;
         if (result.test_time) document.getElementById('bd-gio').value = result.test_time;
+        if (result.program_name) document.getElementById('bd-prog').value = result.program_name;
+        if (result.steril_temp_c) document.getElementById('bd-temp').value = result.steril_temp_c;
+        if (result.hold_time_min) document.getElementById('bd-hold').value = result.hold_time_min;
+        if (result.leak_rate_mbar_min) document.getElementById('bd-leak').value = result.leak_rate_mbar_min;
 
         document.getElementById('bd-kq-t2').value = result.bowie_dick_pass ? 'ĐẠT (PASS)' : 'KHÔNG ĐẠT (FAIL)';
         document.getElementById('bd-kq-dot').value = result.external_dot_pass ? 'ĐẠT (Đen đồng nhất)' : 'KHÔNG ĐẠT (Chưa đen đều)';
 
-        let finalType5Pass = false;
-        let type5Note = result.backend_ver
-          ? 'Không tìm thấy khung que Type 5 trong ảnh.'
-          : 'Không tìm thấy khung que Type 5 trong ảnh (khả năng Apps Script chưa cập nhật Mã.gs mới).';
-        let croppedPreviewHtml = '';
-        let result2 = null;
+        const leakVal = parseFloat(document.getElementById('bd-leak').value);
+        const leakBad = Number.isFinite(leakVal) && leakVal > 1.3;
+        const printPass = Boolean(result.printout_readable) && Boolean(result.program_is_bd) && !leakBad;
+        document.getElementById('bd-kq-print').value = printPass ? 'ĐẠT (Đúng chu trình)' : 'KHÔNG ĐẠT (Sai thông số)';
 
-        // NHỊP 2: Cắt phóng to 3x (trần 1024px) + tăng tương phản để soi dải bấc giấy
-        const cropped = cropType5FromOriginal(result.type5_box);
-        if (cropped) {
-          btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Nhịp 2/2: Đang zoom 3x soi dải bấc giấy Type 5...';
-          lucide.createIcons();
-
-          croppedPreviewHtml = `
-            <div class="pt-1.5 border-t border-slate-700/80 flex items-center gap-3">
-              <img src="${cropped.dataUrl}" class="h-14 w-auto rounded border border-amber-400/60 bg-black object-contain" alt="Zoom Type 5">
-              <div class="text-[10px] text-slate-300">Ảnh zoom 3x tăng tương phản dải bấc giấy Type 5 mà AI vừa soi</div>
-            </div>
-          `;
-
-          // Tách riêng try/catch để lỗi Nhịp 2 không làm mất dữ liệu Nhịp 1 (Fail-Safe về KHÔNG ĐẠT)
-          try {
-            result2 = await fetchWithTimeout(WORKER_URL, { mode: 'type5_only', imageBase64: cropped.base64 }, 65000);
-            if (!result2.error) {
-              if (typeof result2.dark_bar_entered_green === 'boolean') {
-                const wickOk = !('wick_color_in_green_zone' in result2) || result2.wick_color_in_green_zone === 'dark';
-                finalType5Pass = (
-                  result2.dark_bar_entered_green === true &&
-                  result2.confidence === 'high' &&
-                  wickOk
-                );
-              } else if (typeof result2.type5_pass === 'boolean') {
-                finalType5Pass = result2.type5_pass;
-              }
-              type5Note = result2.green_window_observation || result2.type5_note || 'Không có mô tả chi tiết.';
-            } else {
-              type5Note = `Lỗi Nhịp 2 (${result2.error}) — mặc định KHÔNG ĐẠT (Fail-Safe), KTV vui lòng đối chiếu ảnh zoom 3x bên dưới.`;
-            }
-          } catch (err2) {
-            type5Note = `Lỗi Nhịp 2 (${err2.message}) — mặc định KHÔNG ĐẠT (Fail-Safe), KTV vui lòng đối chiếu ảnh zoom 3x bên dưới.`;
-          }
+        // Tự động chạy kiểm tra đồng đều màu Offline từ khung bowie_dick_box
+        if (Array.isArray(result.bowie_dick_box) && result.bowie_dick_box.length === 4) {
+          analyzeBowieDickUniformity(result.bowie_dick_box);
         }
 
-        type5Select.value = finalType5Pass ? 'ĐẠT (ACCEPT)' : 'KHÔNG ĐẠT (REJECT)';
-        type5Select.classList.add('ring-2', 'ring-amber-400', 'border-amber-400');
-
         autoCalcOverall();
-        document.getElementById('pr-verify-mode').innerText = 'Đã xác thực bởi Gemini AI Vision (Zoom 3x)';
+        document.getElementById('pr-verify-mode').innerText = 'Xác thực Gemini AI (1 nhịp) + Kiểm tra KTV';
 
-        const totalSec = ((performance.now() - tTotalStart) / 1000).toFixed(1);
-        const allPass = result.bowie_dick_pass && result.external_dot_pass && finalType5Pass;
-        badge.innerText = allPass ? `AI: 3/3 ĐẠT (${totalSec}s)` : `AI: CẦN KIỂM TRA (${totalSec}s)`;
-        badge.className = allPass
+        const sec = ((performance.now() - t0) / 1000).toFixed(1);
+        const overallPass = document.getElementById('bd-ketqua').value === 'PASS';
+        badge.innerText = overallPass ? `AI: 3/3 ĐẠT (${sec}s)` : `AI: CẦN KIỂM TRA (${sec}s)`;
+        badge.className = overallPass
           ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold'
           : 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
 
-        const backendVer = result.backend_ver || (result2 && result2.backend_ver) || '';
         summary.innerHTML = `
-          <div><strong class="text-sky-400">✨ Tổng thể:</strong> ${escapeHtml(result.note || 'Đã trích xuất xong.')}${formatAiMeta(result)}</div>
-          <div><strong class="text-amber-300">🔍 Dải bấc giấy Type 5:</strong> ${escapeHtml(type5Note)}${formatAiMeta(result2)}</div>
-          ${croppedPreviewHtml}
-          ${backendVer ? `<div class="text-[10px] text-slate-500 font-mono">Backend: ${escapeHtml(backendVer)}</div>` : ''}
+          <div><strong class="text-sky-400">✨ Kết quả đọc:</strong> ${escapeHtml(result.note || 'Đã trích xuất xong.')}${formatAiMeta(result)}</div>
+          <div class="text-[10px] text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5 font-mono">
+            <span>CT: ${escapeHtml(result.program_name || '?')}</span>
+            <span>Nhiệt: ${escapeHtml(result.steril_temp_c || '?')}°C</span>
+            <span>Giữ: ${escapeHtml(result.hold_time_min || '?')}p</span>
+            ${result.leak_rate_mbar_min ? `<span>Leak: ${escapeHtml(result.leak_rate_mbar_min)} mbar/min</span>` : ''}
+          </div>
+          ${result.backend_ver ? `<div class="text-[10px] text-slate-500 font-mono">Backend: ${escapeHtml(result.backend_ver)}</div>` : ''}
         `;
         summary.classList.remove('hidden');
 
         savePersistentFields();
         syncForm();
       } catch (err) {
-        const msg = err && err.message ? err.message : String(err);
-        renderAiError(msg);
+        renderAiError(err && err.message ? err.message : String(err));
         badge.innerText = 'Lỗi AI';
         badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI TỰ ĐỘNG (Đọc 3 Test + LOT/EXP + Giấy In)';
+        btn.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4"></i> QUÉT AI 1 NHỊP (Bowie-Dick + LOT/EXP + Giấy In Belimed)';
         lucide.createIcons();
       }
     }
+
+    // ==========================================
+    // KIỂM TRA ĐỘ ĐỒNG ĐỀU MÀU BOWIE-DICK OFFLINE (TÂM vs 4 GÓC)
+    // ==========================================
+    function analyzeBowieDickUniformity(box) {
+      if (!originalImageObj || !Array.isArray(box) || box.length !== 4) return;
+      const [ymin, xmin, ymax, xmax] = box.map(Number);
+      if (![ymin, xmin, ymax, xmax].every(Number.isFinite) || ymax <= ymin || xmax <= xmin) return;
+
+      const iw = originalImageObj.width, ih = originalImageObj.height;
+      // Cắt lùi vào trong 8% để loại viền giấy trắng
+      const padX = (xmax - xmin) * 0.08;
+      const padY = (ymax - ymin) * 0.08;
+      const sx = Math.max(0, Math.floor(((xmin + padX) / 1000) * iw));
+      const sy = Math.max(0, Math.floor(((ymin + padY) / 1000) * ih));
+      const ex = Math.min(iw, Math.ceil(((xmax - padX) / 1000) * iw));
+      const ey = Math.min(ih, Math.ceil(((ymax - padY) / 1000) * ih));
+      const sw = ex - sx, sh = ey - sy;
+      if (sw < 30 || sh < 30) return;
+
+      const sampleW = 120, sampleH = 84;
+      const preview = document.getElementById('uniformity-preview');
+      const pctx = preview.getContext('2d');
+      pctx.drawImage(originalImageObj, sx, sy, sw, sh, 0, 0, sampleW, sampleH);
+
+      const imgData = pctx.getImageData(0, 0, sampleW, sampleH).data;
+      const avgLum = (x0, y0, x1, y1) => {
+        let sum = 0, cnt = 0;
+        for (let y = y0; y < y1; y++) {
+          for (let x = x0; x < x1; x++) {
+            const idx = (y * sampleW + x) * 4;
+            sum += 0.299 * imgData[idx] + 0.587 * imgData[idx + 1] + 0.114 * imgData[idx + 2];
+            cnt++;
+          }
+        }
+        return cnt ? sum / cnt : 0;
+      };
+
+      const cw = Math.floor(sampleW / 3), ch = Math.floor(sampleH / 3);
+      const centerL = avgLum(cw, ch, cw * 2, ch * 2);
+      const cTL = avgLum(0, 0, cw, ch);
+      const cTR = avgLum(cw * 2, 0, sampleW, ch);
+      const cBL = avgLum(0, ch * 2, cw, sampleH);
+      const cBR = avgLum(cw * 2, ch * 2, sampleW, sampleH);
+      const cornerAvg = (cTL + cTR + cBL + cBR) / 4;
+      const delta = centerL - cornerAvg; // dương lớn = tâm sáng hơn góc (nghi ngờ túi khí)
+
+      // Vẽ khung hướng dẫn lên ảnh preview nhỏ
+      pctx.strokeStyle = 'rgba(45, 212, 191, 0.9)';
+      pctx.lineWidth = 1.5;
+      pctx.strokeRect(cw, ch, cw, ch);
+
+      const badge = document.getElementById('uniformity-badge');
+      const stats = document.getElementById('uniformity-stats');
+      const note = document.getElementById('uniformity-note');
+      stats.textContent = `Tâm: ${centerL.toFixed(0)} | Góc: ${cornerAvg.toFixed(0)} | Δ=${delta >= 0 ? '+' : ''}${delta.toFixed(0)}`;
+
+      if (delta > 15) {
+        badge.textContent = 'CẢNH BÁO TÂM SÁNG';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        note.textContent = 'Vùng tâm sáng hơn 4 góc đáng kể (có thể do còn túi khí hoặc lóa đèn). KTV cần kiểm tra kỹ bằng mắt!';
+      } else if (delta > 8) {
+        badge.textContent = 'CẦN ĐỐI CHIẾU';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        note.textContent = 'Chênh lệch sáng nhẹ — đối chiếu lại ánh sáng chụp và độ đồng đều thực tế của tờ test.';
+      } else {
+        badge.textContent = 'ĐỒNG ĐỀU TỐT';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        note.textContent = 'Độ sáng giữa tâm và 4 góc tương đồng. Vẫn cần KTV xác nhận trực quan trước khi xuất phiếu.';
+      }
+      document.getElementById('uniformity-card').classList.remove('hidden');
+    }
+
+    function openCropModal() {
+      if (!originalImageObj) return;
+      const modal = document.getElementById('crop-modal');
+      const canvas = document.getElementById('crop-canvas');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const maxW = Math.min(window.innerWidth - 36, 520);
+      const maxH = Math.min(window.innerHeight * 0.65, 520);
+      const ratio = Math.min(maxW / originalImageObj.width, maxH / originalImageObj.height, 1);
+      canvas.width = Math.round(originalImageObj.width * ratio);
+      canvas.height = Math.round(originalImageObj.height * ratio);
+      cropDrawScale = { w: canvas.width, h: canvas.height };
+      cropBoxCanvas = null;
+      redrawCropCanvas();
+    }
+
+    function closeCropModal() {
+      const modal = document.getElementById('crop-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function redrawCropCanvas() {
+      const canvas = document.getElementById('crop-canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(originalImageObj, 0, 0, canvas.width, canvas.height);
+      if (cropBoxCanvas) {
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const { x, y, w, h } = cropBoxCanvas;
+        ctx.drawImage(
+          originalImageObj,
+          (x / canvas.width) * originalImageObj.width,
+          (y / canvas.height) * originalImageObj.height,
+          (w / canvas.width) * originalImageObj.width,
+          (h / canvas.height) * originalImageObj.height,
+          x, y, w, h
+        );
+        ctx.strokeStyle = '#2dd4bf';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(x, y, w, h);
+      }
+    }
+
+    function confirmManualCrop() {
+      if (!cropBoxCanvas || cropBoxCanvas.w < 16 || cropBoxCanvas.h < 16) {
+        return alert('Hãy kéo chọn một hình chữ nhật bao quanh vùng mực tờ Bowie-Dick!');
+      }
+      const ymin = Math.round((cropBoxCanvas.y / cropDrawScale.h) * 1000);
+      const xmin = Math.round((cropBoxCanvas.x / cropDrawScale.w) * 1000);
+      const ymax = Math.round(((cropBoxCanvas.y + cropBoxCanvas.h) / cropDrawScale.h) * 1000);
+      const xmax = Math.round(((cropBoxCanvas.x + cropBoxCanvas.w) / cropDrawScale.w) * 1000);
+      closeCropModal();
+      analyzeBowieDickUniformity([ymin, xmin, ymax, xmax]);
+    }
+
+    (function bindCropEvents() {
+      const canvas = document.getElementById('crop-canvas');
+      const getPos = e => {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: Math.max(0, Math.min(canvas.width, (cx - r.left) * (canvas.width / r.width))),
+          y: Math.max(0, Math.min(canvas.height, (cy - r.top) * (canvas.height / r.height)))
+        };
+      };
+      const start = e => { cropDragStart = getPos(e); cropBoxCanvas = null; };
+      const move = e => {
+        if (!cropDragStart) return;
+        const p = getPos(e);
+        cropBoxCanvas = {
+          x: Math.min(cropDragStart.x, p.x),
+          y: Math.min(cropDragStart.y, p.y),
+          w: Math.abs(p.x - cropDragStart.x),
+          h: Math.abs(p.y - cropDragStart.y)
+        };
+        redrawCropCanvas();
+      };
+      const end = () => { cropDragStart = null; };
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: true });
+      canvas.addEventListener('touchmove', move, { passive: true });
+      canvas.addEventListener('touchend', end);
+    })();
 
     // ==========================================
     // 2. CAMERA & UPLOAD ẢNH
@@ -719,41 +1121,24 @@
     function processUploadedImage(dataUrl) {
       const img = new Image();
       img.onload = () => {
-        originalImageObj = img; // 1. Giữ ảnh gốc để zoom 3x Type 5
-
-        // Helper thu phóng ảnh
-        const resizeImg = (maxDim, quality) => {
-          let w = img.width, h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
-            else { w = Math.round(w * maxDim / h); h = maxDim; }
-          }
-          const c = document.createElement('canvas');
-          c.width = w; c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          return c.toDataURL('image/jpeg', quality);
-        };
-
-        // 2. Bản nhẹ gửi AI Nhịp 1 (~250KB -> quét nhanh)
-        const aiUrl = resizeImg(1280, 0.80);
+        originalImageObj = img;
+        const aiUrl = resizeImageToDataUrl(img, 1280, 0.80);
         currentImageBase64 = aiUrl.split(',')[1];
-
-        // 3. Bản nét cao hiển thị & xuất PDF A4 (đọc rõ từng chữ giấy in nhiệt)
-        const pdfUrl = resizeImg(2048, 0.92);
+        const pdfUrl = resizeImageToDataUrl(img, 2048, 0.92);
 
         document.getElementById('bd-img-preview').src = pdfUrl;
         document.getElementById('bd-img-preview').classList.remove('hidden');
         document.getElementById('upload-placeholder').classList.add('hidden');
         document.getElementById('btn-ai-scan').disabled = false;
+        document.getElementById('btn-manual-crop').disabled = false;
 
         document.getElementById('pr-img').src = pdfUrl;
         document.getElementById('pr-img').classList.remove('hidden');
         document.getElementById('pr-img-placeholder').classList.add('hidden');
 
-        // Xóa nhận xét AI cũ để tránh nhầm với ảnh mới
-        const summary = document.getElementById('ai-summary');
-        summary.textContent = '';
-        summary.classList.add('hidden');
+        document.getElementById('ai-summary').classList.add('hidden');
+        document.getElementById('ai-summary').textContent = '';
+        document.getElementById('uniformity-card').classList.add('hidden');
         const badge = document.getElementById('ai-badge');
         badge.innerText = 'Sẵn sàng';
         badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-slate-900 text-slate-400 border border-slate-700';
@@ -761,8 +1146,55 @@
       img.src = dataUrl;
     }
 
+    function handleThermalUpload(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const aiUrl = resizeImageToDataUrl(img, 1280, 0.82);
+            thermalImageBase64 = aiUrl.split(',')[1];
+            const pdfUrl = resizeImageToDataUrl(img, 1600, 0.90);
+            document.getElementById('pr-thermal-img').src = pdfUrl;
+            document.getElementById('pr-thermal-wrap').classList.remove('hidden');
+            document.getElementById('thermal-chip').classList.remove('hidden');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    function clearThermalImage() {
+      thermalImageBase64 = null;
+      document.getElementById('bd-thermal-file').value = '';
+      document.getElementById('pr-thermal-img').src = '';
+      document.getElementById('pr-thermal-wrap').classList.add('hidden');
+      document.getElementById('thermal-chip').classList.add('hidden');
+    }
+
+    function handleCapaUpload(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const url = resizeImageToDataUrl(img, 1280, 0.85);
+            const p1 = document.getElementById('capa-retest-preview');
+            p1.src = url;
+            p1.classList.remove('hidden');
+            const p2 = document.getElementById('pr-capa-img');
+            p2.src = url;
+            p2.classList.remove('hidden');
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
     // ==========================================
-    // 3. THAO TÁC NHANH 5 GIÂY & ĐỒNG BỘ
+    // 3. THAO TÁC NHANH & ĐỒNG BỘ PHIẾU A4
     // ==========================================
     function quickMachine(name) {
       document.getElementById('bd-may').value = name;
@@ -773,9 +1205,7 @@
     function quickAllPass() {
       document.getElementById('bd-kq-t2').value = 'ĐẠT (PASS)';
       document.getElementById('bd-kq-dot').value = 'ĐẠT (Đen đồng nhất)';
-      const t5 = document.getElementById('bd-kq-t5');
-      t5.value = 'ĐẠT (ACCEPT)';
-      t5.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400');
+      document.getElementById('bd-kq-print').value = 'ĐẠT (Đúng chu trình)';
       setOverallResult('PASS');
       syncForm();
     }
@@ -783,12 +1213,13 @@
     function autoCalcOverall() {
       const v2 = document.getElementById('bd-kq-t2').value;
       const vDot = document.getElementById('bd-kq-dot').value;
-      const t5 = document.getElementById('bd-kq-t5');
-      const v5 = t5.value;
+      const vPr = document.getElementById('bd-kq-print').value;
+      const leakVal = parseFloat(document.getElementById('bd-leak').value);
+      const leakBad = Number.isFinite(leakVal) && leakVal > 1.3;
 
-      if (v2 === 'PENDING' || vDot === 'PENDING' || v5 === 'PENDING') {
+      if (v2 === 'PENDING' || vDot === 'PENDING' || vPr === 'PENDING') {
         setOverallResult('PENDING');
-      } else if (v2.includes('KHÔNG') || vDot.includes('KHÔNG') || v5.includes('KHÔNG')) {
+      } else if (v2.includes('KHÔNG') || vDot.includes('KHÔNG') || vPr.includes('KHÔNG') || leakBad) {
         setOverallResult('FAIL');
       } else {
         setOverallResult('PASS');
@@ -801,24 +1232,38 @@
       const btnPass = document.getElementById('btn-pass');
       const btnFail = document.getElementById('btn-fail');
       const badge = document.getElementById('pr-kq-badge');
+      const capaPanel = document.getElementById('capa-panel');
+      const prCapa = document.getElementById('pr-capa-box');
+      const prImg = document.getElementById('pr-img');
+      const prThermal = document.getElementById('pr-thermal-img');
 
       const idleBtn = 'bg-slate-900 border border-slate-700 text-slate-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition';
 
       if (val === 'PASS') {
         btnPass.className = 'bg-teal-900/50 border border-teal-500 text-teal-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition';
         btnFail.className = idleBtn;
-        badge.className = 'inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-2.5 py-0.5 rounded text-[11px]';
+        badge.className = 'inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold px-2.5 py-0.5 rounded text-[10px]';
         badge.innerText = '✓ ĐẠT (PASS)';
+        capaPanel.classList.add('hidden');
+        prCapa.classList.add('hidden');
+        prImg.classList.remove('max-h-[340px]'); prImg.classList.add('max-h-[470px]');
+        prThermal.classList.remove('max-h-[320px]'); prThermal.classList.add('max-h-[450px]');
       } else if (val === 'FAIL') {
         btnFail.className = 'bg-rose-900/50 border border-rose-500 text-rose-400 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition';
         btnPass.className = idleBtn;
-        badge.className = 'inline-block bg-rose-100 text-rose-800 border border-rose-300 font-extrabold px-2.5 py-0.5 rounded text-[11px]';
+        badge.className = 'inline-block bg-rose-100 text-rose-800 border border-rose-300 font-extrabold px-2.5 py-0.5 rounded text-[10px]';
         badge.innerText = '✕ KHÔNG ĐẠT (FAIL)';
+        capaPanel.classList.remove('hidden');
+        prCapa.classList.remove('hidden');
+        prImg.classList.remove('max-h-[470px]'); prImg.classList.add('max-h-[340px]');
+        prThermal.classList.remove('max-h-[450px]'); prThermal.classList.add('max-h-[320px]');
       } else {
         btnPass.className = idleBtn;
         btnFail.className = idleBtn;
-        badge.className = 'inline-block bg-slate-100 text-slate-500 border border-slate-300 font-bold px-2.5 py-0.5 rounded text-[11px]';
+        badge.className = 'inline-block bg-slate-100 text-slate-500 border border-slate-300 font-bold px-2.5 py-0.5 rounded text-[10px]';
         badge.innerText = 'CHỜ ĐÁNH GIÁ';
+        capaPanel.classList.add('hidden');
+        prCapa.classList.add('hidden');
       }
       updateQR();
     }
@@ -831,17 +1276,17 @@
 
     function loadPersistentFields() {
       const saved = JSON.parse(localStorage.getItem('cssd_bd_defaults') || '{}');
-      PERSIST_FIELDS.forEach(id => {
-        if (saved[id]) document.getElementById(id).value = saved[id];
-      });
+      PERSIST_FIELDS.forEach(id => { if (saved[id]) document.getElementById(id).value = saved[id]; });
       if (!document.getElementById('bd-bv').value) document.getElementById('bd-bv').value = 'Bệnh viện Phương Nam';
       if (!document.getElementById('bd-khoa').value) document.getElementById('bd-khoa').value = 'Khoa KSNK — Đơn vị CSSD';
     }
 
-    function formatDateVN(isoDate) {
-      if (!isoDate) return '---';
-      const [y, m, d] = isoDate.split('-');
-      return `${d}/${m}/${y}`;
+    function getExpiryStatus(isoDate) {
+      if (!isoDate) return null;
+      const today = new Date(new Date().toDateString());
+      const expDate = new Date(isoDate + 'T00:00:00');
+      const diffDays = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
+      return diffDays;
     }
 
     function syncForm() {
@@ -852,34 +1297,82 @@
 
       const lot = (document.getElementById('bd-lot').value || '---').toUpperCase();
       const expRaw = document.getElementById('bd-exp').value;
-      const exp = formatDateVN(expRaw);
-      document.getElementById('pr-lot-exp').innerText = `${lot} / ${exp}`;
+      document.getElementById('pr-lot-exp').innerText = `${lot} / ${formatDateVN(expRaw)}`;
 
       const expWarn = document.getElementById('exp-warning');
-      if (expRaw && new Date(expRaw) < new Date(new Date().toDateString())) expWarn.classList.remove('hidden');
-      else expWarn.classList.add('hidden');
+      const diffDays = getExpiryStatus(expRaw);
+      if (diffDays !== null && diffDays < 0) {
+        expWarn.innerText = '⚠ GÓI TEST HẾT HẠN!';
+        expWarn.className = 'text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 px-2 py-0.5 rounded-full animate-pulse';
+      } else if (diffDays !== null && diffDays <= 30) {
+        expWarn.innerText = `⚠ SẮP HẾT HẠN (${diffDays} ngày)`;
+        expWarn.className = 'text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full';
+      } else {
+        expWarn.className = 'hidden';
+      }
 
       const ngay = formatDateVN(document.getElementById('bd-ngay').value);
       const gio = document.getElementById('bd-gio').value || '--:--';
       document.getElementById('pr-thoigian').innerText = ngay !== '---' ? `${ngay} • ${gio}` : '---';
+
+      // Belimed MST-V info
+      const prog = document.getElementById('bd-prog').value.trim();
+      const temp = document.getElementById('bd-temp').value.trim();
+      const hold = document.getElementById('bd-hold').value.trim();
+      const progParts = [];
+      if (prog) progParts.push(prog);
+      if (temp) progParts.push(temp + '°C');
+      if (hold) progParts.push(hold + ' phút');
+      document.getElementById('pr-prog-info').innerText = progParts.length ? progParts.join(' • ') : '---';
+
+      const warmup = document.getElementById('bd-warmup').checked;
+      const wuEl = document.getElementById('pr-warmup-info');
+      wuEl.innerText = warmup ? '✓ Đã chạy' : 'Chưa tick';
+      wuEl.className = warmup ? 'font-bold text-emerald-700' : 'font-bold text-rose-600';
+
+      const leakRaw = document.getElementById('bd-leak').value.trim();
+      const leakWarn = document.getElementById('leak-warning');
+      const leakEl = document.getElementById('pr-leak-info');
+      if (leakRaw) {
+        const leakVal = parseFloat(leakRaw);
+        const bad = Number.isFinite(leakVal) && leakVal > 1.3;
+        leakEl.innerText = `${leakRaw} mbar/min ${bad ? '(VƯỢT!)' : '(Đạt)'}`;
+        leakEl.className = bad ? 'font-mono font-bold text-rose-600' : 'font-mono font-bold text-emerald-700';
+        leakWarn.classList.toggle('hidden', !bad);
+      } else {
+        leakEl.innerText = 'Không chạy';
+        leakEl.className = 'font-mono text-slate-500';
+        leakWarn.classList.add('hidden');
+      }
 
       const applyCell = (selectId, cellId) => {
         const val = document.getElementById(selectId).value;
         const cell = document.getElementById(cellId);
         if (val === 'PENDING') {
           cell.innerText = 'Chờ đánh giá';
-          cell.className = 'border border-slate-300 p-2 font-medium text-slate-400 text-[11px]';
+          cell.className = 'border border-slate-300 p-1.5 font-medium text-slate-400 text-[10px]';
         } else if (val.includes('KHÔNG')) {
           cell.innerText = '✕ ' + val;
-          cell.className = 'border border-slate-300 p-2 font-bold text-rose-600 text-[11px]';
+          cell.className = 'border border-slate-300 p-1.5 font-bold text-rose-600 text-[10px]';
         } else {
           cell.innerText = '✓ ' + val;
-          cell.className = 'border border-slate-300 p-2 font-bold text-emerald-700 text-[11px]';
+          cell.className = 'border border-slate-300 p-1.5 font-bold text-emerald-700 text-[10px]';
         }
       };
       applyCell('bd-kq-t2', 'pr-kq-t2');
       applyCell('bd-kq-dot', 'pr-kq-dot');
-      applyCell('bd-kq-t5', 'pr-kq-t5');
+      applyCell('bd-kq-print', 'pr-kq-print');
+
+      // CAPA mirror to A4
+      const actions = [];
+      if (document.getElementById('capa-chk-retest').checked) actions.push('✓ Lặp lại gói test mới');
+      if (document.getElementById('capa-chk-stop').checked) actions.push('✓ Tạm dừng & khóa lò');
+      if (document.getElementById('capa-chk-quarantine').checked) actions.push('✓ Rà soát/cách ly mẻ cũ');
+      if (document.getElementById('capa-chk-eng').checked) actions.push('✓ Báo Kỹ sư/Bảo trì');
+      document.getElementById('pr-capa-actions').innerText = actions.length ? actions.join(' • ') : 'Chưa tick hành động xử lý.';
+      document.getElementById('pr-capa-retest-text').innerText = 'KQ lặp lại: ' + document.getElementById('capa-retest-kq').value;
+      const cn = document.getElementById('capa-note').value.trim();
+      document.getElementById('pr-capa-note').innerText = cn ? ('Ghi chú: ' + cn) : '';
 
       const now = new Date();
       document.getElementById('pr-ngaylap').innerText =
@@ -891,20 +1384,23 @@
     }
 
     function updateQR() {
-      const payload = `CSSD|MAY:${document.getElementById('bd-may').value || '-'}|ME:${document.getElementById('bd-me').value || '-'}|LOT:${document.getElementById('bd-lot').value || '-'}|EXP:${document.getElementById('bd-exp').value || '-'}|KQ:${document.getElementById('bd-ketqua').value}`;
+      const payload = `CSSD|BD|MAY:${document.getElementById('bd-may').value || '-'}|ME:${document.getElementById('bd-me').value || '-'}|LOT:${document.getElementById('bd-lot').value || '-'}|WU:${document.getElementById('bd-warmup').checked ? 'Y' : 'N'}|KQ:${document.getElementById('bd-ketqua').value}`;
       new QRious({ element: document.getElementById('pr-qr'), value: payload, size: 120, level: 'M' });
     }
 
-    ['bd-bv','bd-khoa','bd-may','bd-me','bd-ngay','bd-gio','bd-lot','bd-exp','bd-ten-ktv','bd-ten-ql'].forEach(id => {
+    [
+      'bd-bv','bd-khoa','bd-may','bd-me','bd-ngay','bd-gio','bd-lot','bd-exp',
+      'bd-prog','bd-temp','bd-hold','bd-leak','bd-warmup','bd-ten-ktv','bd-ten-ql'
+    ].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
-        el.addEventListener('input', () => { savePersistentFields(); syncForm(); });
-        el.addEventListener('change', () => { savePersistentFields(); syncForm(); });
+        el.addEventListener('input', () => { savePersistentFields(); if (id === 'bd-leak') autoCalcOverall(); else syncForm(); });
+        el.addEventListener('change', () => { savePersistentFields(); if (id === 'bd-leak') autoCalcOverall(); else syncForm(); });
       }
     });
 
     // ==========================================
-    // 4. CHỮ KÝ CẢM ỨNG (TỰ LƯU & KHÔI PHỤC)
+    // 4. CHỮ KÝ CẢM ỨNG
     // ==========================================
     function initSignaturePad(key, canvasId, previewImgId) {
       const canvas = document.getElementById(canvasId);
@@ -934,7 +1430,10 @@
         const r = canvas.getBoundingClientRect();
         const cx = e.touches ? e.touches[0].clientX : e.clientX;
         const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: cx - r.left, y: cy - r.top };
+        return {
+          x: (cx - r.left) * (canvas.width / r.width),
+          y: (cy - r.top) * (canvas.height / r.height)
+        };
       };
 
       const start = e => { drawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
@@ -970,32 +1469,256 @@
     }
 
     // ==========================================
-    // 5. XUẤT PDF A4
+    // 5. NHẬT KÝ, BIỂU ĐỒ CHART.JS & GOOGLE SHEETS
+    // ==========================================
+    function getLocalLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_LOGS_KEY) || '[]'); }
+      catch (e) { return []; }
+    }
+
+    function setLocalLogs(arr) {
+      localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(arr.slice(0, 500)));
+    }
+
+    async function saveCurrentLog() {
+      const kq = document.getElementById('bd-ketqua').value;
+      if (kq === 'PENDING') {
+        return alert('Vui lòng đánh giá đủ 3 tiêu chí trước khi lưu vào nhật ký!');
+      }
+      const record = {
+        id: 'BD_' + Date.now(),
+        created_at: new Date().toISOString(),
+        ngay: document.getElementById('bd-ngay').value,
+        gio: document.getElementById('bd-gio').value,
+        may: document.getElementById('bd-may').value || 'Chưa chọn lò',
+        me: document.getElementById('bd-me').value || '',
+        lot: (document.getElementById('bd-lot').value || '').toUpperCase(),
+        exp: document.getElementById('bd-exp').value || '',
+        prog: document.getElementById('bd-prog').value || '',
+        temp: document.getElementById('bd-temp').value || '',
+        hold: document.getElementById('bd-hold').value || '',
+        leak: document.getElementById('bd-leak').value || '',
+        warmup: document.getElementById('bd-warmup').checked,
+        kq_t2: document.getElementById('bd-kq-t2').value,
+        kq_dot: document.getElementById('bd-kq-dot').value,
+        kq_print: document.getElementById('bd-kq-print').value,
+        ketqua: kq,
+        capa_retest: kq === 'FAIL' ? document.getElementById('capa-retest-kq').value : '',
+        capa_note: kq === 'FAIL' ? document.getElementById('capa-note').value : '',
+        ten_ktv: document.getElementById('bd-ten-ktv').value || '',
+        ten_ql: document.getElementById('bd-ten-ql').value || '',
+        synced: false
+      };
+
+      const logs = getLocalLogs();
+      logs.unshift(record);
+      setLocalLogs(logs);
+
+      let statusMsg = 'Đã lưu vào nhật ký cục bộ trên máy!';
+      try {
+        const res = await fetchWithTimeout(WORKER_URL, { action: 'save_log', record }, 15000);
+        if (res && res.ok && res.synced) {
+          record.synced = true;
+          logs[0].synced = true;
+          setLocalLogs(logs);
+          statusMsg = 'Đã lưu cục bộ & đồng bộ lên Google Sheets ✓';
+        }
+      } catch (e) {
+        statusMsg += ' (Chưa đồng bộ Sheets do offline/lỗi mạng).';
+      }
+      alert(statusMsg);
+    }
+
+    async function syncLogsFromSheets() {
+      const badge = document.getElementById('log-sync-status');
+      badge.textContent = 'Đang tải...';
+      try {
+        const res = await fetchWithTimeout(WORKER_URL, { action: 'list_logs' }, 20000);
+        if (res && res.ok && res.synced && Array.isArray(res.logs)) {
+          const map = new Map();
+          res.logs.forEach(r => map.set(r.id, { ...r, synced: true }));
+          getLocalLogs().forEach(r => { if (!map.has(r.id)) map.set(r.id, r); });
+          const merged = Array.from(map.values()).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+          setLocalLogs(merged);
+          badge.textContent = `Đã đồng bộ Sheets (${res.logs.length} dòng)`;
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold';
+          renderLogsView();
+        } else {
+          badge.textContent = 'Chưa cấu hình SHEET_ID';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold';
+        }
+      } catch (e) {
+        badge.textContent = 'Lỗi tải Sheets';
+        badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
+      }
+    }
+
+    function deleteLocalLog(id) {
+      if (!confirm('Xóa phiếu này khỏi nhật ký cục bộ trên máy?')) return;
+      setLocalLogs(getLocalLogs().filter(r => r.id !== id));
+      renderLogsView();
+    }
+
+    function renderLogsView() {
+      const allLogs = getLocalLogs();
+      const filterMay = document.getElementById('log-filter-may').value.toLowerCase();
+      const q = document.getElementById('log-search').value.trim().toLowerCase();
+
+      const filtered = allLogs.filter(r => {
+        if (filterMay && !String(r.may || '').toLowerCase().includes(filterMay)) return false;
+        if (q) {
+          const hay = `${r.may} ${r.me} ${r.lot} ${r.ten_ktv} ${r.ngay}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Cảnh báo LOT đang dùng sắp hết hạn
+      const lotAlert = document.getElementById('log-lot-alert');
+      const curExp = document.getElementById('bd-exp').value;
+      const curLot = (document.getElementById('bd-lot').value || '').toUpperCase();
+      const dLeft = getExpiryStatus(curExp);
+      if (dLeft !== null && dLeft < 0) {
+        lotAlert.className = 'rounded-2xl p-3.5 text-xs font-semibold flex items-center gap-2 bg-rose-500/15 border border-rose-500/40 text-rose-200';
+        lotAlert.textContent = `⚠ CẢNH BÁO: Gói Bowie-Dick LOT ${curLot || '?'} đã HẾT HẠN (${formatDateVN(curExp)}). Vui lòng đổi sang lô mới ngay!`;
+      } else if (dLeft !== null && dLeft <= 30) {
+        lotAlert.className = 'rounded-2xl p-3.5 text-xs font-semibold flex items-center gap-2 bg-amber-500/15 border border-amber-500/40 text-amber-200';
+        lotAlert.textContent = `⚠ Lưu ý tồn kho: Gói Bowie-Dick LOT ${curLot || '?'} chỉ còn ${dLeft} ngày đến hạn dùng (${formatDateVN(curExp)}).`;
+      } else {
+        lotAlert.className = 'hidden';
+      }
+
+      // KPIs
+      const total = filtered.length;
+      const passCnt = filtered.filter(r => r.ketqua === 'PASS').length;
+      const failCnt = filtered.filter(r => r.ketqua === 'FAIL').length;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-pass').textContent = passCnt;
+      document.getElementById('stat-fail').textContent = failCnt;
+      document.getElementById('stat-rate').textContent = total ? ((passCnt / total) * 100).toFixed(1) + '%' : '--%';
+
+      // Bảng
+      const tbody = document.getElementById('log-tbody');
+      const empty = document.getElementById('log-empty');
+      tbody.textContent = '';
+      if (!filtered.length) {
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        filtered.forEach(r => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-900/50 transition';
+          const info = [r.temp ? r.temp + '°C' : '', r.hold ? r.hold + 'p' : '', r.leak ? 'Leak ' + r.leak : ''].filter(Boolean).join(' • ') || '---';
+          const kqBadge = r.ketqua === 'PASS'
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[10px]">ĐẠT</span>'
+            : '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold text-[10px]">KHÔNG ĐẠT</span>';
+          tr.innerHTML = `
+            <td class="py-2.5 pr-3 whitespace-nowrap">${escapeHtml(formatDateVN(r.ngay))} <span class="text-slate-400">${escapeHtml(r.gio || '')}</span></td>
+            <td class="py-2.5 pr-3 font-medium">${escapeHtml(r.may || '---')}</td>
+            <td class="py-2.5 pr-3 font-mono text-amber-300">${escapeHtml(r.me || '---')}</td>
+            <td class="py-2.5 pr-3 font-mono text-[11px]">${escapeHtml(r.lot || '-')} <span class="text-slate-500">/ ${escapeHtml(formatDateVN(r.exp))}</span></td>
+            <td class="py-2.5 pr-3 text-[11px] font-mono text-slate-300">${escapeHtml(info)}</td>
+            <td class="py-2.5 pr-3 text-[11px]">${r.warmup ? '<span class="text-emerald-400">✓ Có</span>' : '<span class="text-rose-400">✕ Chưa</span>'}</td>
+            <td class="py-2.5 pr-3">${kqBadge}</td>
+            <td class="py-2.5 pr-3 text-slate-300">${escapeHtml(r.ten_ktv || '---')}</td>
+            <td class="py-2.5 text-right whitespace-nowrap">
+              <button type="button" onclick="deleteLocalLog('${escapeHtml(r.id)}')" class="text-rose-400 hover:text-rose-300 text-[11px] font-semibold">Xóa</button>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Biểu đồ Chart.js theo từng lò
+      const labels = ['Lò 1', 'Lò 2', 'Lò 3', 'Khác'];
+      const passData = [0, 0, 0, 0];
+      const failData = [0, 0, 0, 0];
+      allLogs.forEach(r => {
+        const m = String(r.may || '');
+        let idx = 3;
+        if (m.includes('Lò 1')) idx = 0;
+        else if (m.includes('Lò 2')) idx = 1;
+        else if (m.includes('Lò 3')) idx = 2;
+        if (r.ketqua === 'PASS') passData[idx]++;
+        else if (r.ketqua === 'FAIL') failData[idx]++;
+      });
+
+      const ctx = document.getElementById('chart-sterilizers').getContext('2d');
+      if (sterilizerChart) sterilizerChart.destroy();
+      sterilizerChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'ĐẠT', data: passData, backgroundColor: '#14b8a6', borderRadius: 6 },
+            { label: 'KHÔNG ĐẠT', data: failData, backgroundColor: '#f43f5e', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#cbd5e1' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+            y: { beginAtZero: true, ticks: { color: '#94a3b8', stepSize: 1 }, grid: { color: 'rgba(148,163,184,0.12)' } }
+          }
+        }
+      });
+    }
+
+    function exportLogsCSV() {
+      const logs = getLocalLogs();
+      if (!logs.length) return alert('Chưa có dữ liệu để xuất CSV.');
+      const csvCell = v => {
+        let s = String(v ?? '');
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      };
+      const cols = ['ngay','gio','may','me','lot','exp','prog','temp','hold','leak','warmup','kq_t2','kq_dot','kq_print','ketqua','capa_retest','capa_note','ten_ktv','ten_ql'];
+      const header = cols.map(csvCell).join(',');
+      const rows = logs.map(r => cols.map(c => csvCell(r[c])).join(','));
+      const blob = new Blob(['\uFEFF' + [header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `NhatKy_BowieDick_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==========================================
+    // 6. XUẤT PDF A4
     // ==========================================
     async function exportPDF() {
-      const type5Select = document.getElementById('bd-kq-t5');
-      if (type5Select.value === 'PENDING') {
-        alert('⚠️ AN TOÀN CSSD: Vui lòng quét AI hoặc tự chọn kết quả Chỉ thị Type 5 trước khi xuất phiếu PDF!');
-        type5Select.classList.add('ring-2', 'ring-amber-400', 'border-amber-400');
-        type5Select.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        type5Select.focus();
-        return;
+      const kq = document.getElementById('bd-ketqua').value;
+      if (kq === 'PENDING') {
+        return alert('Vui lòng đánh giá đủ 3 tiêu chí (Tờ Bowie-Dick, Chấm ngoài, Giấy in Belimed) trước khi xuất PDF!');
       }
+      if (!document.getElementById('bd-warmup').checked) {
+        const cont = confirm('⚠️ Lưu ý: Chưa tick xác nhận "Đã chạy chu trình Warm-up". Bạn vẫn muốn xuất phiếu PDF?');
+        if (!cont) return;
+      }
+
+      const formPanel = document.getElementById('tab-panel-form');
+      if (formPanel.classList.contains('hidden')) switchTab('form');
 
       const el = document.getElementById('certificate-container');
       const scaler = document.querySelector('.preview-scaler');
       const prevTransform = scaler.style.transform;
+      const prevMargin = scaler.style.marginBottom;
       scaler.style.transform = 'none';
+      scaler.style.marginBottom = '0';
 
       try {
         const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-        const imgData = canvas.toDataURL('image/jpeg', 0.98);
+        const imgData = canvas.toDataURL('image/jpeg', 0.96);
         const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
         pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
-        const me = document.getElementById('bd-me').value || 'Report';
-        pdf.save(`BowieDick_Me${me}_${new Date().toISOString().slice(0,10)}.pdf`);
+        const me = (document.getElementById('bd-me').value || 'Report').replace(/[^a-zA-Z0-9_-]/g, '');
+        pdf.save(`BowieDick_Me${me}_${document.getElementById('bd-ngay').value || new Date().toISOString().slice(0,10)}.pdf`);
       } finally {
         scaler.style.transform = prevTransform;
+        scaler.style.marginBottom = prevMargin;
       }
     }
 
