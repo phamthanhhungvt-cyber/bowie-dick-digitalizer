@@ -665,6 +665,10 @@
         .replace(/'/g, '&#39;');
     }
 
+    function localDateISO(d = new Date()) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function formatDateVN(isoDate) {
       if (!isoDate) return '---';
       const parts = String(isoDate).split('-');
@@ -755,8 +759,16 @@
       checkBtn.textContent = 'Kiểm tra bản Deploy';
       checkBtn.onclick = checkBackendHealth;
 
+      const openLink = document.createElement('a');
+      openLink.href = WORKER_URL;
+      openLink.target = '_blank';
+      openLink.rel = 'noopener noreferrer';
+      openLink.className = 'text-[10px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-600 font-semibold';
+      openLink.textContent = 'Mở /exec';
+
       actions.appendChild(copyBtn);
       actions.appendChild(checkBtn);
+      actions.appendChild(openLink);
       summary.appendChild(row);
       summary.appendChild(actions);
       summary.classList.remove('hidden');
@@ -857,21 +869,42 @@
         }, 45000);
         if (result.error) throw new Error(result.error);
 
-        if (result.lot) document.getElementById('bd-lot').value = result.lot.toUpperCase();
-        if (result.exp) document.getElementById('bd-exp').value = result.exp;
-        if (result.cycle_no) document.getElementById('bd-me').value = result.cycle_no;
-        if (result.test_date) document.getElementById('bd-ngay').value = result.test_date;
-        if (result.test_time) document.getElementById('bd-gio').value = result.test_time;
-        if (result.program_name) document.getElementById('bd-prog').value = result.program_name;
-        if (result.steril_temp_c) document.getElementById('bd-temp').value = result.steril_temp_c;
-        if (result.hold_time_min) document.getElementById('bd-hold').value = result.hold_time_min;
-        if (result.leak_rate_mbar_min) document.getElementById('bd-leak').value = result.leak_rate_mbar_min;
+        if (result.lot) document.getElementById('bd-lot').value = String(result.lot).trim().toUpperCase();
+        if (typeof result.exp === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(result.exp.trim())) {
+          document.getElementById('bd-exp').value = result.exp.trim();
+        }
+        if (result.cycle_no) document.getElementById('bd-me').value = String(result.cycle_no).trim();
+        if (typeof result.test_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(result.test_date.trim())) {
+          document.getElementById('bd-ngay').value = result.test_date.trim();
+        }
+        if (typeof result.test_time === 'string' && /^\d{2}:\d{2}$/.test(result.test_time.trim())) {
+          document.getElementById('bd-gio').value = result.test_time.trim();
+        }
+
+        // Ghi đè thông số chu trình mới (tránh giữ số liệu cũ của lần quét trước)
+        const progRaw = result.program_name ? String(result.program_name).trim() : '';
+        const tempRaw = (result.steril_temp_c !== undefined && result.steril_temp_c !== null) ? String(result.steril_temp_c).trim() : '';
+        const holdRaw = (result.hold_time_min !== undefined && result.hold_time_min !== null) ? String(result.hold_time_min).trim() : '';
+        document.getElementById('bd-prog').value = progRaw;
+        document.getElementById('bd-temp').value = tempRaw;
+        document.getElementById('bd-hold').value = holdRaw;
+
+        // Chỉ giữ Leak Test khi tên chương trình thực sự có chữ "leak"
+        const isLeakProg = /leak/i.test(progRaw);
+        const rawLeak = result.leak_rate_mbar_min;
+        const parsedLeak = parseFloat(rawLeak);
+        const validLeak = (
+          isLeakProg &&
+          rawLeak !== '' && rawLeak !== null && rawLeak !== undefined &&
+          Number.isFinite(parsedLeak) && parsedLeak >= 0
+        ) ? String(rawLeak).trim() : '';
+        document.getElementById('bd-leak').value = validLeak;
 
         document.getElementById('bd-kq-t2').value = result.bowie_dick_pass ? 'ĐẠT (PASS)' : 'KHÔNG ĐẠT (FAIL)';
         document.getElementById('bd-kq-dot').value = result.external_dot_pass ? 'ĐẠT (Đen đồng nhất)' : 'KHÔNG ĐẠT (Chưa đen đều)';
 
-        const leakVal = parseFloat(document.getElementById('bd-leak').value);
-        const leakBad = Number.isFinite(leakVal) && leakVal > 1.3;
+        const leakVal = parseFloat(validLeak);
+        const leakBad = validLeak !== '' && Number.isFinite(leakVal) && leakVal > 1.3;
         const printPass = Boolean(result.printout_readable) && Boolean(result.program_is_bd) && !leakBad;
         document.getElementById('bd-kq-print').value = printPass ? 'ĐẠT (Đúng chu trình)' : 'KHÔNG ĐẠT (Sai thông số)';
 
@@ -890,14 +923,28 @@
           ? 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold'
           : 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
 
+        const holdVal = parseFloat(holdRaw);
+        const tempVal = parseFloat(tempRaw);
+        const warnParts = [];
+        if (result.program_is_bd && Number.isFinite(tempVal) && (tempVal < 133.5 || tempVal > 137.5)) {
+          warnParts.push(`Nhiệt độ ${tempVal}°C ngoài dải 134–137°C`);
+        }
+        if (result.program_is_bd && Number.isFinite(holdVal) && Math.abs(holdVal - 3.5) > 0.01) {
+          warnParts.push(`Thời gian giữ đọc là ${holdVal}p (chuẩn Belimed MST-V thường 3.5p — đối chiếu lại giấy in gốc)`);
+        }
+        const warnHtml = warnParts.length
+          ? `<div class="text-[10px] text-amber-300">⚠ ${escapeHtml(warnParts.join(' • '))}</div>`
+          : '';
+
         summary.innerHTML = `
           <div><strong class="text-sky-400">✨ Kết quả đọc:</strong> ${escapeHtml(result.note || 'Đã trích xuất xong.')}${formatAiMeta(result)}</div>
           <div class="text-[10px] text-slate-400 flex flex-wrap gap-x-3 gap-y-0.5 font-mono">
-            <span>CT: ${escapeHtml(result.program_name || '?')}</span>
-            <span>Nhiệt: ${escapeHtml(result.steril_temp_c || '?')}°C</span>
-            <span>Giữ: ${escapeHtml(result.hold_time_min || '?')}p</span>
-            ${result.leak_rate_mbar_min ? `<span>Leak: ${escapeHtml(result.leak_rate_mbar_min)} mbar/min</span>` : ''}
+            <span>CT: ${escapeHtml(progRaw || '?')}</span>
+            <span>Nhiệt: ${escapeHtml(tempRaw || '?')}°C</span>
+            <span>Giữ: ${escapeHtml(holdRaw || '?')}p</span>
+            ${validLeak ? `<span>Leak: ${escapeHtml(validLeak)} mbar/min</span>` : ''}
           </div>
+          ${warnHtml}
           ${result.backend_ver ? `<div class="text-[10px] text-slate-500 font-mono">Backend: ${escapeHtml(result.backend_ver)}</div>` : ''}
         `;
         summary.classList.remove('hidden');
@@ -961,7 +1008,6 @@
       const cornerAvg = (cTL + cTR + cBL + cBR) / 4;
       const delta = centerL - cornerAvg; // dương lớn = tâm sáng hơn góc (nghi ngờ túi khí)
 
-      // Vẽ khung hướng dẫn lên ảnh preview nhỏ
       pctx.strokeStyle = 'rgba(45, 212, 191, 0.9)';
       pctx.lineWidth = 1.5;
       pctx.strokeRect(cw, ch, cw, ch);
@@ -1101,6 +1147,9 @@
 
     function capturePhoto() {
       const video = document.getElementById('camera-video');
+      if (!video.videoWidth || !video.videoHeight) {
+        return alert('Camera chưa sẵn sàng, vui lòng thử lại sau 1 giây.');
+      }
       const canvas = document.getElementById('capture-canvas');
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
@@ -1283,10 +1332,12 @@
 
     function getExpiryStatus(isoDate) {
       if (!isoDate) return null;
-      const today = new Date(new Date().toDateString());
-      const expDate = new Date(isoDate + 'T00:00:00');
-      const diffDays = Math.ceil((expDate - today) / (1000 * 60 * 60 * 24));
-      return diffDays;
+      const parts = String(isoDate).split('-').map(Number);
+      if (parts.length !== 3 || !parts.every(Number.isFinite)) return null;
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const expDate = new Date(parts[0], parts[1] - 1, parts[2]);
+      return Math.round((expDate - today) / (1000 * 60 * 60 * 24));
     }
 
     function syncForm() {
@@ -1485,12 +1536,20 @@
       if (kq === 'PENDING') {
         return alert('Vui lòng đánh giá đủ 3 tiêu chí trước khi lưu vào nhật ký!');
       }
+      const mayEl = document.getElementById('bd-may');
+      if (!mayEl.value.trim()) {
+        alert('Vui lòng chọn Thiết bị hấp (Lò 1 / Lò 2 / Lò 3) trước khi lưu nhật ký!');
+        mayEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        mayEl.focus();
+        return;
+      }
+
       const record = {
         id: 'BD_' + Date.now(),
         created_at: new Date().toISOString(),
         ngay: document.getElementById('bd-ngay').value,
         gio: document.getElementById('bd-gio').value,
-        may: document.getElementById('bd-may').value || 'Chưa chọn lò',
+        may: mayEl.value.trim(),
         me: document.getElementById('bd-me').value || '',
         lot: (document.getElementById('bd-lot').value || '').toUpperCase(),
         exp: document.getElementById('bd-exp').value || '',
@@ -1519,9 +1578,14 @@
         const res = await fetchWithTimeout(WORKER_URL, { action: 'save_log', record }, 15000);
         if (res && res.ok && res.synced) {
           record.synced = true;
-          logs[0].synced = true;
+          const target = logs.find(x => x.id === record.id);
+          if (target) target.synced = true;
           setLocalLogs(logs);
           statusMsg = 'Đã lưu cục bộ & đồng bộ lên Google Sheets ✓';
+        } else if (res && res.error) {
+          statusMsg += ` (Lỗi Sheets: ${res.error})`;
+        } else if (res && res.ok && !res.synced) {
+          statusMsg += ' (Chưa gắn SHEET_ID nên chỉ lưu trên máy).';
         }
       } catch (e) {
         statusMsg += ' (Chưa đồng bộ Sheets do offline/lỗi mạng).';
@@ -1543,6 +1607,10 @@
           badge.textContent = `Đã đồng bộ Sheets (${res.logs.length} dòng)`;
           badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold';
           renderLogsView();
+        } else if (res && res.error) {
+          badge.textContent = 'Lỗi Sheets';
+          badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold';
+          alert('Lỗi tải từ Google Sheets: ' + res.error);
         } else {
           badge.textContent = 'Chưa cấu hình SHEET_ID';
           badge.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold';
@@ -1621,10 +1689,16 @@
             <td class="py-2.5 pr-3 text-[11px]">${r.warmup ? '<span class="text-emerald-400">✓ Có</span>' : '<span class="text-rose-400">✕ Chưa</span>'}</td>
             <td class="py-2.5 pr-3">${kqBadge}</td>
             <td class="py-2.5 pr-3 text-slate-300">${escapeHtml(r.ten_ktv || '---')}</td>
-            <td class="py-2.5 text-right whitespace-nowrap">
-              <button type="button" onclick="deleteLocalLog('${escapeHtml(r.id)}')" class="text-rose-400 hover:text-rose-300 text-[11px] font-semibold">Xóa</button>
-            </td>
           `;
+          const tdAction = document.createElement('td');
+          tdAction.className = 'py-2.5 text-right whitespace-nowrap';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'text-rose-400 hover:text-rose-300 text-[11px] font-semibold';
+          delBtn.textContent = 'Xóa';
+          delBtn.addEventListener('click', () => deleteLocalLog(r.id));
+          tdAction.appendChild(delBtn);
+          tr.appendChild(tdAction);
           tbody.appendChild(tr);
         });
       }
@@ -1681,7 +1755,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `NhatKy_BowieDick_${new Date().toISOString().slice(0,10)}.csv`;
+      a.download = `NhatKy_BowieDick_${localDateISO()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -1693,6 +1767,13 @@
       const kq = document.getElementById('bd-ketqua').value;
       if (kq === 'PENDING') {
         return alert('Vui lòng đánh giá đủ 3 tiêu chí (Tờ Bowie-Dick, Chấm ngoài, Giấy in Belimed) trước khi xuất PDF!');
+      }
+      const mayEl = document.getElementById('bd-may');
+      if (!mayEl.value.trim()) {
+        alert('Vui lòng chọn Thiết bị hấp (Lò 1 / Lò 2 / Lò 3) trước khi xuất PDF!');
+        mayEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        mayEl.focus();
+        return;
       }
       if (!document.getElementById('bd-warmup').checked) {
         const cont = confirm('⚠️ Lưu ý: Chưa tick xác nhận "Đã chạy chu trình Warm-up". Bạn vẫn muốn xuất phiếu PDF?');
@@ -1715,7 +1796,7 @@
         const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
         pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
         const me = (document.getElementById('bd-me').value || 'Report').replace(/[^a-zA-Z0-9_-]/g, '');
-        pdf.save(`BowieDick_Me${me}_${document.getElementById('bd-ngay').value || new Date().toISOString().slice(0,10)}.pdf`);
+        pdf.save(`BowieDick_Me${me}_${document.getElementById('bd-ngay').value || localDateISO()}.pdf`);
       } finally {
         scaler.style.transform = prevTransform;
         scaler.style.marginBottom = prevMargin;
@@ -1724,7 +1805,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       const now = new Date();
-      document.getElementById('bd-ngay').value = now.toISOString().split('T')[0];
+      document.getElementById('bd-ngay').value = localDateISO(now);
       document.getElementById('bd-gio').value = now.toTimeString().slice(0, 5);
       loadPersistentFields();
       syncForm();
